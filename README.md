@@ -12,6 +12,12 @@ The plugin adds to the Jellyfin web app:
   - **Quality:** Standard or 4K, the request qualities set up in HolyArrs.
   - **Advanced (admins only):** choose the HolyArrs **library folder** and **quality profile** (Pick rules), as Seerr's advanced request options do.
 - **Open:** titles already in your library open their Jellyfin page.
+- **Requests tab:** a **Requests** tab on the Home page, next to Home and Favorites:
+  - **Downloading now:** live progress, speed and time left for each download in HolyArrs. It refreshes every 5 seconds while something downloads. Stalled and failed downloads say why.
+  - **Finished in the last 2 days:** completed and failed downloads.
+  - **Requests:** every request and where it is: *Waiting for approval*, *Approved · looking for a release*, *Downloading 42%*, *Ready to watch* or *Turned down*. Filter by status, and open a title in Jellyfin or pick more seasons.
+  - **Members** see what they requested through Jellyfin and can cancel a request that's still waiting. **Admins** can also see everyone's requests, approve or turn down waiting ones, and remove requests.
+  - The tab is added through [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced)'s tab support. Without Jellyfin Enhanced, a **Requests** button in the header opens the same view. If Jellyfin Enhanced's own Downloads page is on (*Downloads page* in its settings), turn it off: it reads Sonarr, Radarr and Seerr, not HolyArrs.
 - **Every screen size:**
   - **TV layout and remotes:** arrow keys move between posters and inside the request window. OK selects. Back closes the window without leaving the page. Cards and text are larger for viewing from across the room.
   - **Phones:** the request window opens as a bottom sheet with the request button always in reach, and tap targets are larger.
@@ -41,7 +47,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 ### By hand
 
-Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.3.0.0/`, and restart Jellyfin.
+Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.4.0.0/`, and restart Jellyfin.
 
 ## Set up
 
@@ -70,7 +76,7 @@ Good to know:
 
 ## API
 
-Every endpoint needs a signed-in Jellyfin user, except `ClientScript`.
+Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity`, `Cancel` and `Decide` also accept an admin API key.
 
 | Endpoint | Use |
 |---|---|
@@ -81,6 +87,9 @@ Every endpoint needs a signed-in Jellyfin user, except `ClientScript`.
 | `GET /HolyArrsRequests/Options?kind=` | Qualities; folders and quality profiles for admins |
 | `POST /HolyArrsRequests/Ask` | `{kind, tmdbId, seasons?, futureOnly?, quality?, libraryFolderId?, pickRulesId?}` |
 | `GET /HolyArrsRequests/MyRequests` | The signed-in user's recent requests made through the plugin |
+| `GET /HolyArrsRequests/Activity?scope=mine\|all` | Downloads and requests for the Requests tab. `all` is for admins only |
+| `POST /HolyArrsRequests/Requests/{id}/Cancel` | Cancel a request: members while it waits, admins any request not yet in the library |
+| `POST /HolyArrsRequests/Requests/{id}/Decide?approve=true\|false` | Admins: approve or turn down a waiting request |
 
 ## Build
 

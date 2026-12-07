@@ -119,6 +119,57 @@
         '.layout-tv .har-row::-webkit-scrollbar{display:none;}',
         '.layout-tv .har-modal{width:58em;font-size:1.15em;max-height:88vh;}',
         '.layout-tv .har-mposter{flex-basis:14em;width:14em;padding-top:21em;}',
+        /* Requests tab */
+        '.har-act{padding:1em 0 3em;}',
+        '.har-act-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:.6em;}',
+        '.har-act-head h2{font-size:1.6em;font-weight:600;margin:0 1em .3em 0;}',
+        '.har-act-tools{display:flex;flex-wrap:wrap;align-items:center;}',
+        '.har-seg{display:flex;margin-right:.6em;}',
+        '.har-seg .har-chip{margin-right:.3em;}',
+        '.har-act-sec{margin:1.2em 0 1.6em;}',
+        '.har-act-sec h3{font-size:1.15em;font-weight:600;margin:0 0 .7em;opacity:.9;}',
+        '.har-dl-grid,.har-rq-grid{display:flex;flex-wrap:wrap;margin:0 -.4em;}',
+        '.har-dl,.har-rq{flex:1 1 22em;max-width:34em;margin:0 .4em .8em;box-sizing:border-box;border-radius:.8em;background:rgba(255,255,255,.06);}',
+        '.har-dl{display:flex;padding:.7em;}',
+        '.har-dl-link{border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+        '.har-dl-link:focus{outline:none;}',
+        '.har-dl-link:focus-visible,.layout-tv .har-dl-link:focus{box-shadow:inset 0 0 0 .18em ' + BLUE + ';}',
+        '.har-thumb{flex:0 0 4.2em;width:4.2em;height:6.3em;border-radius:.45em;overflow:hidden;background:rgba(255,255,255,.08);margin-right:.9em;display:flex;align-items:center;justify-content:center;font-size:1.4em;font-weight:700;opacity:.9;}',
+        '.har-thumb span{font-size:1em;opacity:.5;}',
+        '.har-thumb img{width:100%;height:100%;object-fit:cover;display:block;}',
+        '.har-dl-body,.har-rq-body{flex:1;min-width:0;}',
+        '.har-dl-title,.har-rq-title{font-weight:600;font-size:.95em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+        '.har-dl-sub,.har-rq-meta{font-size:.8em;opacity:.65;margin:.15em 0 .45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+        '.har-dl-line{font-size:.8em;opacity:.8;margin-top:.45em;}',
+        '.har-dl-note{font-size:.75em;opacity:.6;margin-top:.3em;}',
+        '.har-bar{height:.45em;border-radius:1em;background:rgba(255,255,255,.12);overflow:hidden;margin:.35em 0 0;}',
+        '.har-bar-fill{height:100%;border-radius:1em;background:' + BLUE + ';transition:width .6s ease;}',
+        '.har-bar-ok .har-bar-fill{background:rgba(34,160,90,.95);}',
+        '.har-bar-bad .har-bar-fill{background:rgba(220,70,60,.95);}',
+        '.har-bar-wait .har-bar-fill{background:rgba(220,150,30,.95);}',
+        '.har-rq{display:flex;flex-direction:column;overflow:hidden;}',
+        '.har-rq-main{display:flex;align-items:flex-start;width:100%;padding:.7em;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:.8em;-webkit-tap-highlight-color:transparent;}',
+        '.har-rq-who{font-size:.75em;opacity:.55;margin-top:.45em;}',
+        '.har-pill{display:inline-block;font-size:.72em;font-weight:600;padding:.2em .65em;border-radius:1em;background:rgba(255,255,255,.12);}',
+        '.har-st-ok{background:rgba(34,160,90,.85);}',
+        '.har-st-bad{background:rgba(220,70,60,.85);}',
+        '.har-st-wait{background:rgba(220,150,30,.85);}',
+        '.har-st-busy{background:rgba(0,164,220,.75);}',
+        '.har-rq-acts{display:flex;flex-wrap:wrap;padding:0 .7em .7em 5.8em;}',
+        '.har-rq-acts .har-btn{width:auto;padding:.45em 1em;margin:0 .45em 0 0;font-size:.78em;}',
+        '.har-recent{margin:-.6em 0 1.4em;}',
+        '.har-recent summary{cursor:pointer;opacity:.75;font-size:.9em;padding:.4em 0;border-radius:.3em;}',
+        '.har-recent .har-dl-grid{margin-top:.6em;}',
+        '.har-filter{margin-bottom:.6em;}',
+        '.har-page{display:block;width:70em;max-height:92vh;padding:1em 1.5em;}',
+        '.har-page .har-act{padding-top:0;}',
+        '.har-page .har-act-head{padding-right:3em;}',
+        '@media (hover:hover){.har-rq-main:hover{background:rgba(255,255,255,.05);}}',
+        '.har-rq-main:focus,.har-recent summary:focus{outline:none;}',
+        '.har-rq-main:focus-visible,.layout-tv .har-rq-main:focus,.har-recent summary:focus-visible,.layout-tv .har-recent summary:focus{box-shadow:inset 0 0 0 .18em ' + BLUE + ';}',
+        '@media (max-width:600px){.har-dl,.har-rq{flex-basis:100%;max-width:none;}.har-thumb{flex-basis:3.4em;width:3.4em;height:5.1em;margin-right:.75em;}.har-rq-acts{padding-left:4.85em;}.har-page{width:100%;padding:1em;}.har-act-head h2{font-size:1.35em;}}',
+        '.layout-tv .har-dl,.layout-tv .har-rq{flex-basis:26em;max-width:36em;}',
+        '@media (prefers-reduced-motion:reduce){.har-bar-fill{transition:none;}}',
         '@media (prefers-reduced-motion:reduce){.har-poster,.har-btn,.har-overlay,.har-modal{transition:none;animation:none;}.har-poster:hover,.har-poster:focus-visible,.layout-tv .har-poster:focus,.layout-tv .har-btn:focus{transform:none;}}'
     ].join('');
 
@@ -702,6 +753,368 @@
         });
     }
 
+    /* ---------- Requests tab: downloads and requests from HolyArrs ---------- */
+
+    var views = [];          // mounted Requests views, refreshed while visible
+    var tabRegistered = false;
+    var fallbackButton = false;
+    var startedAt = Date.now();
+
+    function pct(p) { return Math.max(0, Math.min(100, Math.round((p || 0) * 100))); }
+
+    function fmtSpeed(b) {
+        if (!b) return '';
+        if (b >= 1048576) return (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB/s';
+        return Math.max(1, Math.round(b / 1024)) + ' KB/s';
+    }
+
+    function fmtSize(b) {
+        if (!b) return '';
+        if (b >= 1073741824) return (b / 1073741824).toFixed(1) + ' GB';
+        return Math.round(b / 1048576) + ' MB';
+    }
+
+    function fmtEta(s) {
+        if (!s || s < 0 || !isFinite(s)) return '';
+        if (s < 60) return 'under a minute left';
+        var m = Math.round(s / 60);
+        if (m < 60) return m + ' min left';
+        var h = Math.floor(m / 60);
+        if (h < 48) return h + ' h ' + (m % 60 < 10 ? '0' : '') + (m % 60) + ' min left';
+        return Math.round(h / 24) + ' days left';
+    }
+
+    function ago(iso) {
+        var t = iso ? Date.parse(iso) : NaN;
+        if (isNaN(t)) return '';
+        var s = Math.max(0, (Date.now() - t) / 1000);
+        if (s < 60) return 'just now';
+        if (s < 3600) return Math.floor(s / 60) + ' min ago';
+        if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+        var d = Math.floor(s / 86400);
+        return d === 1 ? 'yesterday' : d < 30 ? d + ' days ago' : new Date(t).toLocaleDateString();
+    }
+
+    // HolyArrs ask state (plus its live download) -> what the person sees.
+    function requestStatus(r) {
+        if (r.state === 'available') return { text: 'Ready to watch', cls: 'har-st-ok', group: 'ready' };
+        if (r.state === 'turned_down') return { text: 'Turned down', cls: 'har-st-bad', group: 'declined' };
+        if (r.state === 'asked') return { text: 'Waiting for approval', cls: 'har-st-wait', group: 'waiting' };
+        if (r.download) {
+            var p = r.download.phase;
+            var text = p === 'downloading' ? 'Downloading ' + pct(r.download.progress) + '%'
+                : p === 'importing' || p === 'waiting_to_import' ? 'Adding to library'
+                : r.download.label || 'Downloading';
+            return { text: text, cls: p === 'stalled' || p === 'import_refused' || p === 'needs_a_decision' ? 'har-st-wait' : 'har-st-busy', group: 'progress' };
+        }
+        if (r.state === 'approved') return { text: 'Approved · looking for a release', cls: 'har-st-busy', group: 'progress' };
+        return { text: r.stateLabel || r.state, cls: '', group: 'progress' };
+    }
+
+    // Some HolyArrs names already end in "(2026)"; don't add the year twice.
+    function nameYear(name, year) {
+        name = name || 'Unknown';
+        return year && name.indexOf('(' + year + ')') < 0 ? name + ' (' + year + ')' : name;
+    }
+
+    function thumb(src, name) {
+        var t = el('div', 'har-thumb');
+        if (src) { var i = el('img'); i.loading = 'lazy'; i.alt = ''; i.src = src; t.appendChild(i); }
+        else t.appendChild(el('span', null, (name || '?').charAt(0).toUpperCase()));
+        return t;
+    }
+
+    function bar(progress, cls) {
+        var b = el('div', 'har-bar' + (cls ? ' ' + cls : ''));
+        var f = el('div', 'har-bar-fill');
+        f.style.width = pct(progress) + '%';
+        b.appendChild(f);
+        b.setAttribute('role', 'progressbar');
+        b.setAttribute('aria-valuenow', String(pct(progress)));
+        b.setAttribute('aria-valuemin', '0');
+        b.setAttribute('aria-valuemax', '100');
+        return b;
+    }
+
+    function jellyfinPoster(id) {
+        try { return api().getUrl('Items/' + id + '/Images/Primary', { maxHeight: 360, quality: 90 }); } catch (e) { return null; }
+    }
+
+    function downloadCard(d) {
+        // Opens the title in Jellyfin when it is there.
+        var c = el(d.jellyfinId ? 'button' : 'div', 'har-dl');
+        if (d.jellyfinId) {
+            c.type = 'button';
+            c.classList.add('har-dl-link');
+            c.onclick = function () { openInJellyfin(d.jellyfinId); };
+        }
+        c.appendChild(thumb(d.poster || (d.jellyfinId ? jellyfinPoster(d.jellyfinId) : null), d.title));
+        var b = el('div', 'har-dl-body');
+        b.appendChild(el('div', 'har-dl-title', nameYear(d.title, d.year)));
+        if (d.covers) b.appendChild(el('div', 'har-dl-sub', d.covers));
+        var failed = d.phase === 'failed';
+        var finished = d.phase === 'done';
+        b.appendChild(bar(finished ? 1 : d.progress, failed ? 'har-bar-bad' : finished ? 'har-bar-ok' : d.phase === 'stalled' || d.phase === 'paused' ? 'har-bar-wait' : ''));
+        var line = [];
+        if (!finished && !failed) {
+            line.push((d.phase === 'downloading' ? pct(d.progress) + '%' : d.label || d.phase));
+            if (d.speed) line.push(fmtSpeed(d.speed));
+            if (d.etaSeconds) line.push(fmtEta(d.etaSeconds));
+            if (d.size) line.push(fmtSize(d.size));
+        } else {
+            line.push(d.label || (failed ? 'Failed' : 'Done'));
+            if (d.finishedAt) line.push(ago(d.finishedAt));
+        }
+        b.appendChild(el('div', 'har-dl-line', line.join(' · ')));
+        if (d.text && (failed || d.phase === 'stalled' || d.phase === 'needs_a_decision' || d.phase === 'import_refused')) b.appendChild(el('div', 'har-dl-note', d.text));
+        c.appendChild(b);
+        return c;
+    }
+
+    function requestCard(r, view) {
+        var st = requestStatus(r);
+        var c = el('div', 'har-rq');
+        var main = el('button', 'har-rq-main');
+        main.type = 'button';
+        main.appendChild(thumb(r.poster, r.name));
+        var b = el('div', 'har-rq-body');
+        b.appendChild(el('div', 'har-rq-title', nameYear(r.name, r.year)));
+        var meta = [r.kind === 'show' ? 'Show' : 'Movie'];
+        if (r.futureOnly) meta.push('New episodes');
+        else if (r.seasons) meta.push(r.seasons.charAt(0).toUpperCase() + r.seasons.slice(1));
+        if (r.quality) meta.push(r.quality);
+        b.appendChild(el('div', 'har-rq-meta', meta.join(' · ')));
+        b.appendChild(el('span', 'har-pill ' + st.cls, st.text));
+        if (r.download && r.download.phase === 'downloading') b.appendChild(bar(r.download.progress));
+        var who = [];
+        if (r.askedAt) who.push('Asked ' + ago(r.askedAt));
+        if (view.data && view.data.scope === 'all' && r.askedBy) who.push('by ' + r.askedBy);
+        if (who.length) b.appendChild(el('div', 'har-rq-who', who.join(' ')));
+        main.appendChild(b);
+        main.setAttribute('aria-label', (r.name || 'Unknown') + ', ' + st.text);
+        main.onclick = function () {
+            if (r.jellyfinId) { openInJellyfin(r.jellyfinId); return; }
+            openModal({ kind: r.kind, tmdbId: r.tmdbId, name: r.name, year: r.year, poster: r.poster, status: 'requested' },
+                function () { loadView(view, true); }, main);
+        };
+        c.appendChild(main);
+
+        var acts = el('div', 'har-rq-acts');
+        function act(label, cls, fn) {
+            var a = el('button', 'har-btn ' + (cls || ''), label);
+            a.type = 'button';
+            a.onclick = function () {
+                a.disabled = true;
+                fn().then(function () { forgetCaches(); loadView(view, true); })
+                    .catch(function (e) { a.disabled = false; if (!e.quiet) toast(e.message); });
+            };
+            acts.appendChild(a);
+            return a;
+        }
+        if (r.canDecide) {
+            act('Approve', 'har-go', function () { return request('POST', 'HolyArrsRequests/Requests/' + r.id + '/Decide?approve=true').then(function () { toast('Approved ' + r.name + '.'); }); });
+            act('Turn down', '', function () { return request('POST', 'HolyArrsRequests/Requests/' + r.id + '/Decide?approve=false').then(function () { toast('Turned down ' + r.name + '.'); }); });
+        }
+        if (r.canCancel) {
+            var label = r.state === 'asked' ? 'Cancel request' : 'Remove request';
+            act(label, '', function () {
+                var msg = r.state === 'asked' ? 'Cancel the request for ' + r.name + '?'
+                    : 'Remove the request for ' + r.name + '? Files already downloaded stay.';
+                if (!window.confirm(msg)) return Promise.reject({ quiet: true });
+                return request('POST', 'HolyArrsRequests/Requests/' + r.id + '/Cancel').then(function () { toast('Request removed.'); });
+            });
+        }
+        if (acts.children.length) c.appendChild(acts);
+        return c;
+    }
+
+    var FILTERS = [['all', 'All'], ['waiting', 'Waiting'], ['progress', 'In progress'], ['ready', 'Ready'], ['declined', 'Turned down']];
+
+    function renderView(view) {
+        var root = view.root;
+        var d = view.data;
+        root.innerHTML = '';
+        var head = el('div', 'har-act-head');
+        head.appendChild(el('h2', null, 'Requests'));
+        var tools = el('div', 'har-act-tools');
+        if (d && d.isAdmin) {
+            var seg = el('div', 'har-seg');
+            [['mine', 'Mine'], ['all', 'Everyone']].forEach(function (o) {
+                var s = el('button', 'har-chip' + (view.scope === o[0] ? ' har-on' : ''), o[1]);
+                s.type = 'button';
+                s.setAttribute('aria-pressed', view.scope === o[0] ? 'true' : 'false');
+                s.onclick = function () { if (view.scope !== o[0]) { view.scope = o[0]; loadView(view, true); } };
+                seg.appendChild(s);
+            });
+            tools.appendChild(seg);
+        }
+        var rf = el('button', 'har-chip har-refresh', 'Refresh');
+        rf.type = 'button';
+        rf.onclick = function () { loadView(view, true); };
+        tools.appendChild(rf);
+        head.appendChild(tools);
+        root.appendChild(head);
+
+        if (view.error && !d) { root.appendChild(el('div', 'har-msg', view.error)); return; }
+        if (!d) { root.appendChild(el('div', 'har-msg', 'Loading…')); return; }
+
+        // Downloading now
+        var s1 = el('section', 'har-act-sec');
+        s1.appendChild(el('h3', null, 'Downloading now'));
+        if (d.downloads.length) {
+            var g = el('div', 'har-dl-grid');
+            d.downloads.forEach(function (x) { g.appendChild(downloadCard(x)); });
+            s1.appendChild(g);
+        } else {
+            s1.appendChild(el('div', 'har-msg', 'Nothing is downloading right now.'));
+        }
+        root.appendChild(s1);
+
+        if (d.recent && d.recent.length) {
+            var det = el('details', 'har-recent');
+            if (view.recentOpen) det.open = true;
+            det.addEventListener('toggle', function () { view.recentOpen = det.open; });
+            det.appendChild(el('summary', null, 'Finished in the last 2 days (' + d.recent.length + ')'));
+            var g2 = el('div', 'har-dl-grid');
+            d.recent.forEach(function (x) { g2.appendChild(downloadCard(x)); });
+            det.appendChild(g2);
+            root.appendChild(det);
+        }
+
+        // Requests
+        var s2 = el('section', 'har-act-sec');
+        s2.appendChild(el('h3', null, d.scope === 'all' ? 'All requests' : 'My requests'));
+        var counts = { all: d.requests.length, waiting: 0, progress: 0, ready: 0, declined: 0 };
+        d.requests.forEach(function (r) { counts[requestStatus(r).group]++; });
+        var chips = el('div', 'har-chips har-filter');
+        FILTERS.forEach(function (f) {
+            if (f[0] !== 'all' && !counts[f[0]]) return;
+            var c = el('button', 'har-chip' + (view.filter === f[0] ? ' har-on' : ''), f[1] + ' ' + counts[f[0]]);
+            c.type = 'button';
+            c.onclick = function () { view.filter = f[0]; renderView(view); };
+            chips.appendChild(c);
+        });
+        if (d.requests.length) s2.appendChild(chips);
+        var list = d.requests.filter(function (r) { return view.filter === 'all' || requestStatus(r).group === view.filter; });
+        if (!counts[view.filter] && view.filter !== 'all') { view.filter = 'all'; list = d.requests; }
+        if (list.length) {
+            var g3 = el('div', 'har-rq-grid');
+            list.forEach(function (r) { g3.appendChild(requestCard(r, view)); });
+            s2.appendChild(g3);
+        } else {
+            s2.appendChild(el('div', 'har-msg', d.scope === 'all' ? 'No requests yet.'
+                : 'You haven\'t requested anything yet. Search for a movie or show and choose "Request".'));
+        }
+        root.appendChild(s2);
+    }
+
+    function loadView(view, now) {
+        if (view.loading) return;
+        view.loading = true;
+        view.lastLoad = Date.now();
+        request('GET', 'HolyArrsRequests/Activity' + (view.scope ? '?scope=' + view.scope : '')).then(function (d) {
+            view.loading = false;
+            view.error = null;
+            view.data = d;
+            view.scope = d.scope;
+            // Keep the remote's place: re-focus the same control after redrawing.
+            var a = document.activeElement;
+            var hadFocus = a && view.root.contains(a);
+            var key = hadFocus ? (a.textContent || '') + '|' + a.className : null;
+            renderView(view);
+            if (hadFocus) {
+                var same = [].filter.call(view.root.querySelectorAll('button'), function (b) { return (b.textContent || '') + '|' + b.className === key; })[0];
+                focusEl(same || view.root.querySelector('button'));
+            }
+        }).catch(function (e) {
+            view.loading = false;
+            view.error = 'Could not load requests: ' + e.message;
+            if (!view.data) renderView(view);
+        });
+    }
+
+    function mountView(container) {
+        addStyle();
+        var root = el('div', 'har-act');
+        container.appendChild(root);
+        // No scope at first: the server picks (everyone for admins, own requests for members).
+        var view = { root: root, scope: '', filter: 'all', data: null, lastLoad: 0, loading: false };
+        views.push(view);
+        renderView(view);
+        loadView(view, true);
+        return view;
+    }
+
+    function viewVisible(v) { return document.body.contains(v.root) && v.root.offsetParent !== null; }
+
+    // Refresh visible views: every 5 s while something downloads, otherwise every 30 s.
+    function tickViews() {
+        views = views.filter(function (v) { return document.body.contains(v.root); });
+        if (document.hidden) return;
+        views.forEach(function (v) {
+            if (!viewVisible(v)) return;
+            var busy = v.data && v.data.downloads && v.data.downloads.length;
+            if (Date.now() - v.lastLoad > (busy ? 5000 : 30000)) loadView(v);
+        });
+    }
+
+    // Prefer a real Home tab next to Home and Favorites, through Jellyfin Enhanced's tab API.
+    function ensureRequestsTab() {
+        if (tabRegistered) return;
+        var je = window.JellyfinEnhanced;
+        if (je && je.nativeTabs && typeof je.nativeTabs.register === 'function') {
+            je.nativeTabs.register('holyarrs-requests', 'Requests', function (panel) {
+                var wrap = el('div', 'har-act-wrap padded-left padded-right');
+                panel.appendChild(wrap);
+                mountView(wrap);
+            }, 'download');
+            tabRegistered = true;
+            return;
+        }
+        // Without Jellyfin Enhanced: a header button that opens the same view.
+        if (!fallbackButton && Date.now() - startedAt > 12000) addHeaderButton();
+    }
+
+    function addHeaderButton() {
+        var right = document.querySelector('.headerRight');
+        if (!right) return;
+        if (right.querySelector('.har-hdr-btn')) { fallbackButton = true; return; }
+        var b = el('button', 'headerButton headerButtonRight paper-icon-button-light har-hdr-btn');
+        b.type = 'button';
+        b.title = 'Requests';
+        b.setAttribute('aria-label', 'Requests');
+        b.appendChild(el('span', 'material-icons download', null));
+        b.querySelector('span').setAttribute('aria-hidden', 'true');
+        b.onclick = openRequestsPage;
+        right.insertBefore(b, right.firstChild);
+        fallbackButton = true;
+    }
+
+    function openRequestsPage() {
+        closeModal(true);
+        addStyle();
+        modalOpener = document.activeElement;
+        var ov = el('div', 'har-overlay har-page-ov');
+        var pg = el('div', 'har-modal har-page focuscontainer');
+        pg.setAttribute('role', 'dialog');
+        pg.setAttribute('aria-modal', 'true');
+        pg.setAttribute('aria-label', 'Requests');
+        var x = el('button', 'har-close', '✕');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Close');
+        x.addEventListener('click', function () { closeModal(); });
+        pg.appendChild(x);
+        ov.appendChild(pg);
+        ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
+        document.body.appendChild(ov);
+        modalEl = ov;
+        savedOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+        window.addEventListener('keydown', onKey, true);
+        mountView(pg);
+        focusEl(x);
+    }
+
     /* ---------- search page ---------- */
 
     function visible(nodes) {
@@ -824,8 +1237,10 @@
         var hash = window.location.hash || '';
         if (/#\/search/i.test(hash)) { addStyle(); tickSearch(); } else { state.searchKey = null; }
         if (/#\/details/i.test(hash)) { addStyle(); tickDetails(); } else { state.detailsKey = null; }
+        ensureRequestsTab();
     }
 
     setInterval(tick, 400);
+    setInterval(function () { if (api() && api().accessToken && api().accessToken()) tickViews(); }, 1000);
     window.addEventListener('hashchange', function () { closeModal(true); tick(); });
 })();

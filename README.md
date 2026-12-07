@@ -1,6 +1,6 @@
 # HolyArrs Requests for Jellyfin
 
-Request movies and shows from inside Jellyfin, sent straight to HolyArrs. You don't need Seerr, Jellyseerr, Sonarr or Radarr.
+Request movies and shows from inside Jellyfin, sent straight to [HolyArrs](https://github.com/HolyArrs/HolyArrs). You don't need Seerr, Jellyseerr, Sonarr or Radarr.
 
 The plugin adds to the Jellyfin web app:
 
@@ -87,6 +87,14 @@ docker run --rm -v "$PWD":/w -w /w/src mcr.microsoft.com/dotnet/sdk:10.0 dotnet 
 ```
 
 Copy `artifacts/build/Jellyfin.Plugin.HolyArrsRequests.dll` into a folder under `<jellyfin config>/plugins/`.
+
+## Credits
+
+- [HolyArrs](https://github.com/HolyArrs/HolyArrs) ([holyarrs.com](https://holyarrs.com)) does all the real work. This plugin only uses its public API (`/api/v1/openapi.json`). Questions about HolyArrs itself belong in the [HolyArrs Community](https://community.holyarrs.com).
+- [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) by IAmParadox27 makes it possible to add the script to the Jellyfin web app.
+- [Jellyfin](https://jellyfin.org).
+
+Found a bug in this plugin? Open an issue here, not in the HolyArrs repository.
 
 ## License
 

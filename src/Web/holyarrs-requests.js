@@ -129,7 +129,14 @@
 
     function openInJellyfin(id) {
         closeModal();
-        window.location.hash = '#/details?id=' + id + '&serverId=' + api().serverId();
+        // Go through Jellyfin's own router, as Jellyfin's cards do; a bare hash change can leave a blank page.
+        var page = window.Emby && window.Emby.Page;
+        var serverId = api().serverId();
+        try {
+            if (page && typeof page.showItem === 'function') { page.showItem(id, serverId); return; }
+            if (page && typeof page.show === 'function') { page.show('/details?id=' + id + '&serverId=' + serverId); return; }
+        } catch (e) { /* fall back to the hash below */ }
+        window.location.hash = '#/details?id=' + id + '&serverId=' + serverId;
     }
 
     function forgetCaches() { cache = {}; }

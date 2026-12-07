@@ -37,7 +37,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 ### By hand
 
-Download the zip from [Releases](https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.2.0.0/`, and restart Jellyfin.
+Download the zip from [Releases](https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.2.1.0/`, and restart Jellyfin.
 
 ## Set up
 

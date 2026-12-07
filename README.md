@@ -12,6 +12,10 @@ The plugin adds to the Jellyfin web app:
   - **Quality:** Standard or 4K, the request qualities set up in HolyArrs.
   - **Advanced (admins only):** choose the HolyArrs **library folder** and **quality profile** (Pick rules), as Seerr's advanced request options do.
 - **Open:** titles already in your library open their Jellyfin page.
+- **Every screen size:**
+  - **TV layout and remotes:** arrow keys move between posters and inside the request window. OK selects. Back closes the window without leaving the page. Cards and text are larger for viewing from across the room.
+  - **Phones:** the request window opens as a bottom sheet with the request button always in reach, and tap targets are larger.
+  - **Keyboard:** Tab stays inside the request window, and Esc closes it.
 
 The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfin, using the signed-in user's own session.
 
@@ -37,7 +41,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 ### By hand
 
-Download the zip from [Releases](https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.2.2.0/`, and restart Jellyfin.
+Download the zip from [Releases](https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.3.0.0/`, and restart Jellyfin.
 
 ## Set up
 
@@ -61,7 +65,7 @@ Good to know:
 
 - **Requests are made as the owner of the API key.** HolyArrs only lets an outside app act as a member when it has that member's password. In HolyArrs, requests therefore show under the key's owner. The plugin records which Jellyfin user asked in the Jellyfin log and in `requests.json` in the plugin's data folder. If the key's owner may auto-approve, requests are approved right away.
 - **Direct adds (Advanced) skip HolyArrs's Requests page**, the same way Seerr adds straight to Radarr or Sonarr.
-- **Web app only.** The buttons are added to the Jellyfin web app, so the desktop and mobile web apps and the Android app work (the Android app wraps the web app). TV apps such as Android TV, Roku and Swiftfin don't run web plugins.
+- **Web app only.** The buttons are added to the Jellyfin web app. It works in browsers (desktop, phone, and Jellyfin's TV layout) and in apps that show the server's web app, such as the Android app. The LG webOS and Samsung Tizen apps also show the web app, so they should work, but they haven't been tested. Native apps such as Android TV, Roku, Swiftfin and Infuse don't run web plugins.
 - Library folders whose name contains "not managed" are hidden from the Advanced folder list.
 
 ## API

@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "1.3.0.0",
+        "changelog": "TV layout and remote support (arrow keys, OK, Back closes the window), larger cards on TVs, bottom-sheet request window on phones, keyboard focus kept in the window, CSS that works on older TV browsers.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases/download/v1.3.0.0/holyarrs-requests_1.3.0.0.zip",
+        "checksum": "bad4ad2733a015e5010d8fda1eb8a9a6",
+        "timestamp": "2026-12-07T19:24:40Z"
+      },
+      {
         "version": "1.2.2.0",
         "changelog": "Important fix: movie and show pages opened blank. The script tag was also being added to Jellyfin's itemDetails-index-html chunk; it is now only added to the real index.html.",
         "targetAbi": "12.0.0.0",

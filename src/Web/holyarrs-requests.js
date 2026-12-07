@@ -12,69 +12,114 @@
     var state = { searchKey: null, detailsKey: null, timer: null, seq: 0 };
     var cache = {};
 
+    /* Written for old TV browsers too (webOS/Tizen ship old Chromium): no aspect-ratio, flex gap, inset or min(). */
+    var BLUE = '#00a4dc';
+    var RING = '0 0 0 .18em ' + BLUE;
     var css = [
         '.har-sec{margin:1.5em 0 2em;padding:0 3.3%;}',
         '.har-sec h2{font-size:1.35em;font-weight:600;margin:0 0 .2em;}',
         '.har-sub{opacity:.65;font-size:.9em;margin:0 0 .9em;}',
-        '.har-row{display:flex;gap:1em;overflow-x:auto;padding:.3em .1em 1em;scroll-snap-type:x proximity;}',
-        '.har-card{flex:0 0 auto;width:10.5em;scroll-snap-align:start;}',
-        '.har-poster{position:relative;width:100%;aspect-ratio:2/3;border-radius:.6em;overflow:hidden;background:rgba(255,255,255,.06);box-shadow:0 .3em 1em rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;}',
-        '.har-poster:hover{transform:translateY(-3px);}',
-        '.har-poster img{width:100%;height:100%;object-fit:cover;display:block;}',
-        '.har-noimg{display:flex;align-items:center;justify-content:center;height:100%;padding:.5em;text-align:center;opacity:.6;font-size:.85em;}',
-        '.har-badge{position:absolute;top:.45em;left:.45em;font-size:.7em;font-weight:600;padding:.2em .55em;border-radius:1em;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);}',
-        '.har-badge.har-have{background:rgba(34,160,90,.85);}',
+        '.har-row{position:relative;display:flex;overflow-x:auto;overflow-y:hidden;padding:.6em .4em 1em;margin:0 -.4em;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding:0 .4em;}',
+        '.har-card{flex:0 0 auto;width:10.5em;margin-right:1em;scroll-snap-align:start;}',
+        '.har-card:last-child{margin-right:.4em;}',
+        /* Poster is a real button so remotes, keyboards and screen readers can reach it. */
+        '.har-poster{display:block;position:relative;width:100%;height:0;padding:150% 0 0;margin:0;border:0;font:inherit;color:inherit;text-align:left;border-radius:.6em;overflow:hidden;background:rgba(255,255,255,.06);box-shadow:0 .3em 1em rgba(0,0,0,.35);cursor:pointer;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;}',
+        '.har-poster img,.har-noimg{position:absolute;top:0;left:0;width:100%;height:100%;}',
+        '.har-poster img{object-fit:cover;display:block;}',
+        '.har-noimg{display:flex;align-items:center;justify-content:center;padding:.5em;box-sizing:border-box;text-align:center;opacity:.6;font-size:.85em;}',
+        '.har-badge{position:absolute;top:.45em;left:.45em;font-size:.7em;font-weight:600;padding:.2em .55em;border-radius:1em;background:rgba(0,0,0,.7);}',
+        '.har-badge.har-have{background:rgba(34,160,90,.9);}',
         '.har-title{font-size:.9em;margin:.55em 0 .1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
         '.har-meta{font-size:.75em;opacity:.6;margin-bottom:.45em;}',
-        '.har-btn{width:100%;border:0;border-radius:.5em;padding:.55em .4em;font:inherit;font-size:.8em;font-weight:600;cursor:pointer;color:#fff;background:rgba(255,255,255,.14);transition:background .15s,transform .1s;}',
-        '.har-btn:hover{background:rgba(255,255,255,.24);}',
+        '.har-btn{display:block;width:100%;min-height:2.4em;border:0;border-radius:.5em;padding:.55em .4em;font:inherit;font-size:.8em;font-weight:600;cursor:pointer;color:#fff;background:rgba(255,255,255,.14);transition:background .15s,transform .1s,box-shadow .15s;-webkit-tap-highlight-color:transparent;}',
         '.har-btn:active{transform:scale(.97);}',
-        '.har-btn.har-go{background:#00a4dc;}',
-        '.har-btn.har-go:hover{background:#13b6ee;}',
+        '.har-btn.har-go{background:' + BLUE + ';}',
         '.har-btn[disabled]{cursor:default;opacity:.7;background:rgba(255,255,255,.08);transform:none;}',
         '.har-msg{opacity:.7;font-size:.9em;padding:.5em 0;}',
-        '.har-overlay{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1em;animation:har-fade .15s ease-out;}',
+        /* Hover only where there is a real pointer, so phones don't keep a stuck hover state. */
+        '@media (hover:hover){',
+        '.har-poster:hover{transform:translateY(-3px);}',
+        '.har-btn:hover{background:rgba(255,255,255,.24);}',
+        '.har-btn.har-go:hover{background:#13b6ee;}',
+        '.har-btn[disabled]:hover{background:rgba(255,255,255,.08);}',
+        '.har-season:hover{background:rgba(255,255,255,.1);}',
+        '.har-season.har-locked:hover{background:rgba(255,255,255,.06);}',
+        '.har-close:hover{background:rgba(255,255,255,.2);}',
+        '}',
+        /* Focus: a clear ring for keyboards everywhere, and on TVs (old TV browsers lack :focus-visible). */
+        '.har-poster:focus,.har-btn:focus,.har-chip:focus,.har-close:focus,.har-link:focus,.har-adv summary:focus,.har-adv select:focus,.har-season input:focus{outline:none;}',
+        '.har-poster:focus-visible,.layout-tv .har-poster:focus{box-shadow:' + RING + ',0 .5em 1.4em rgba(0,0,0,.5);transform:scale(1.06);}',
+        '.har-btn:focus-visible,.har-chip:focus-visible,.har-close:focus-visible,.har-link:focus-visible,.har-adv summary:focus-visible,.har-adv select:focus-visible,',
+        '.layout-tv .har-btn:focus,.layout-tv .har-chip:focus,.layout-tv .har-close:focus,.layout-tv .har-link:focus,.layout-tv .har-adv summary:focus,.layout-tv .har-adv select:focus{box-shadow:0 0 0 .15em #fff;}',
+        '.layout-tv .har-btn:focus{transform:scale(1.04);}',
+        '.har-season.har-focus{box-shadow:inset 0 0 0 .15em ' + BLUE + ';background:rgba(255,255,255,.12);}',
+        /* Window */
+        '.har-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99990;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:1em;box-sizing:border-box;animation:har-fade .15s ease-out;}',
+        '@supports ((-webkit-backdrop-filter:blur(4px)) or (backdrop-filter:blur(4px))){.har-overlay{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);}}',
         '@keyframes har-fade{from{opacity:0}to{opacity:1}}',
-        '.har-modal{position:relative;display:flex;gap:1.4em;width:min(46em,100%);max-height:min(90vh,44em);overflow:auto;background:#181b22;color:#fff;border-radius:1em;padding:1.5em;box-shadow:0 1em 3em rgba(0,0,0,.6);}',
-        '.har-modal .har-mposter{flex:0 0 11em;align-self:flex-start;aspect-ratio:2/3;border-radius:.7em;overflow:hidden;background:rgba(255,255,255,.06);}',
-        '.har-modal .har-mposter img{width:100%;height:100%;object-fit:cover;display:block;}',
+        '.har-modal{position:relative;display:flex;align-items:flex-start;width:46em;max-width:100%;max-height:90vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box;background:#181b22;color:#fff;border-radius:1em;padding:1.5em;box-shadow:0 1em 3em rgba(0,0,0,.6);}',
+        '.har-mposter{flex:0 0 11em;width:11em;margin-right:1.4em;position:relative;height:0;padding-top:16.5em;border-radius:.7em;overflow:hidden;background:rgba(255,255,255,.06);}',
+        '.har-mposter img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;}',
         '.har-mbody{flex:1;min-width:0;}',
-        '.har-mbody h3{font-size:1.45em;font-weight:700;margin:0 2em .15em 0;}',
+        '.har-mbody h3{font-size:1.45em;font-weight:700;margin:0 2em .15em 0;line-height:1.2;}',
         '.har-mmeta{opacity:.6;font-size:.85em;margin-bottom:.8em;}',
         '.har-over{font-size:.9em;line-height:1.45;opacity:.85;margin:0 0 1.1em;}',
-        '.har-close{position:absolute;top:.7em;right:.8em;width:2em;height:2em;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:1.1em;cursor:pointer;}',
-        '.har-close:hover{background:rgba(255,255,255,.2);}',
-        '.har-seasons{display:flex;flex-direction:column;gap:.35em;margin:.4em 0 .9em;}',
-        '.har-season{display:flex;align-items:center;gap:.7em;padding:.55em .75em;border-radius:.55em;background:rgba(255,255,255,.06);cursor:pointer;user-select:none;}',
-        '.har-season:hover{background:rgba(255,255,255,.1);}',
+        '.har-close{position:absolute;top:.7em;right:.8em;width:2.2em;height:2.2em;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:1.1em;line-height:1;cursor:pointer;z-index:2;}',
+        '.har-seasons{display:flex;flex-direction:column;margin:.4em 0 .9em;}',
+        '.har-season{display:flex;align-items:center;min-height:2.6em;box-sizing:border-box;padding:.55em .75em;margin-bottom:.35em;border-radius:.55em;background:rgba(255,255,255,.06);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}',
+        '.har-season > *{margin-right:.7em;}',
+        '.har-season > :last-child{margin-right:0;}',
         '.har-season.har-locked{cursor:default;opacity:.6;}',
-        '.har-season.har-locked:hover{background:rgba(255,255,255,.06);}',
-        '.har-season input{width:1.15em;height:1.15em;accent-color:#00a4dc;margin:0;cursor:inherit;}',
+        '.har-season input{width:1.25em;height:1.25em;flex:0 0 auto;accent-color:' + BLUE + ';margin:0 .7em 0 0;cursor:inherit;}',
         '.har-season .har-sname{flex:1;font-size:.92em;}',
         '.har-season .har-scount{opacity:.55;font-size:.8em;}',
-        '.har-tag{font-size:.7em;font-weight:600;padding:.15em .5em;border-radius:1em;background:rgba(255,255,255,.12);}',
+        '.har-tag{font-size:.7em;font-weight:600;padding:.15em .5em;border-radius:1em;background:rgba(255,255,255,.12);white-space:nowrap;}',
         '.har-tag.har-have{background:rgba(34,160,90,.8);}',
         '.har-tag.har-partial{background:rgba(220,150,30,.8);}',
         '.har-tag.har-req{background:rgba(0,164,220,.7);}',
-        '.har-tools{display:flex;flex-wrap:wrap;gap:.5em 1.2em;align-items:center;font-size:.85em;margin:.2em 0 .3em;}',
-        '.har-tools label{display:flex;align-items:center;gap:.4em;cursor:pointer;opacity:.85;}',
-        '.har-tools a{color:#4fc3f7;cursor:pointer;text-decoration:none;}',
-        '.har-actions{display:flex;gap:.6em;flex-wrap:wrap;}',
-        '.har-actions .har-btn{width:auto;padding:.7em 1.3em;font-size:.9em;}',
-        '.har-opts{margin:.2em 0 1em;display:flex;flex-direction:column;gap:.7em;}',
+        '.har-tools{display:flex;flex-wrap:wrap;align-items:center;font-size:.85em;margin:.2em 0 .3em;}',
+        '.har-tools > *{margin:0 1.2em .4em 0;}',
+        '.har-tools label{display:flex;align-items:center;cursor:pointer;opacity:.85;min-height:2.2em;}',
+        '.har-tools label input{margin:0 .45em 0 0;width:1.15em;height:1.15em;accent-color:' + BLUE + ';}',
+        '.har-link{border:0;background:none;color:#4fc3f7;font:inherit;padding:.3em .2em;border-radius:.3em;cursor:pointer;min-height:2.2em;}',
+        '.har-actions{display:flex;flex-wrap:wrap;}',
+        '.har-actions .har-btn{width:auto;padding:.7em 1.3em;font-size:.9em;margin:0 .6em .6em 0;}',
+        '.har-opts{margin:.2em 0 1em;}',
+        '.har-opts > *{margin-bottom:.7em;}',
         '.har-flabel{font-size:.78em;font-weight:600;opacity:.65;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.35em;}',
-        '.har-chips{display:flex;gap:.45em;flex-wrap:wrap;}',
-        '.har-chip{border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:2em;padding:.35em .95em;font:inherit;font-size:.85em;cursor:pointer;}',
-        '.har-chip.har-on{background:#00a4dc;border-color:#00a4dc;}',
+        '.har-chips{display:flex;flex-wrap:wrap;}',
+        '.har-chip{border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:2em;padding:.4em 1em;min-height:2.2em;margin:0 .45em .45em 0;font:inherit;font-size:.85em;cursor:pointer;}',
+        '.har-chip.har-on{background:' + BLUE + ';border-color:' + BLUE + ';}',
         '.har-chip[disabled]{opacity:.4;cursor:default;}',
         '.har-adv{border-radius:.55em;background:rgba(255,255,255,.04);padding:.5em .75em;}',
-        '.har-adv summary{cursor:pointer;font-size:.88em;opacity:.85;}',
-        '.har-adv-body{display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin-top:.7em;}',
-        '.har-adv select{width:100%;background:#22262f;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:.45em;padding:.5em .55em;font:inherit;font-size:.88em;}',
-        '.har-note{grid-column:1/-1;font-size:.78em;opacity:.6;}',
-        '@media (max-width:600px){.har-adv-body{grid-template-columns:1fr;}',
+        '.har-adv summary{cursor:pointer;font-size:.88em;opacity:.85;padding:.3em 0;border-radius:.3em;}',
+        '.har-adv-body{display:flex;flex-wrap:wrap;margin:.7em -.35em 0;}',
+        '.har-adv-body > div{flex:1 1 14em;margin:0 .35em .7em;min-width:0;}',
+        '.har-adv-body > .har-note{flex-basis:100%;}',
+        '.har-adv select{width:100%;min-height:2.4em;background:#22262f;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:.45em;padding:.5em .55em;font:inherit;font-size:.88em;}',
+        '.har-note{font-size:.78em;opacity:.6;}',
+        /* Phones: bottom sheet, small poster beside the title, buttons always in reach. */
+        '@media (max-width:600px){',
+        '.har-sec{padding:0 4%;}',
+        '.har-card{width:8.6em;margin-right:.75em;}',
+        '.har-overlay{align-items:flex-end;padding:0;}',
+        '.har-modal{display:block;width:100%;max-height:92vh;border-radius:1.1em 1.1em 0 0;padding:1.1em 1.1em 0;animation:har-up .2s ease-out;}',
+        '.har-mposter{float:left;width:5.2em;padding-top:7.8em;margin:0 1em .6em 0;}',
+        '.har-mbody h3{font-size:1.25em;}',
+        '.har-over{clear:both;font-size:.88em;}',
+        '.har-actions{position:-webkit-sticky;position:sticky;bottom:0;margin:0 -1.1em;padding:.8em 1.1em;padding-bottom:calc(.8em + env(safe-area-inset-bottom,0px));background:#181b22;box-shadow:0 -.6em 1em rgba(24,27,34,.9);}',
+        '.har-actions .har-btn{flex:1 1 auto;margin-bottom:0;}',
         '}',
-        '@media (max-width:600px){.har-modal{flex-direction:column;padding:1.2em;}.har-modal .har-mposter{flex-basis:auto;width:7.5em;}}'
+        '@keyframes har-up{from{transform:translateY(30%);opacity:.4}to{transform:none;opacity:1}}',
+        /* TVs: read from the sofa. Bigger cards and text, no scrollbars, posters open the window (fewer stops for the remote). */
+        '.layout-tv .har-sec h2{font-size:1.6em;}',
+        '.layout-tv .har-card{width:12em;margin-right:1.3em;}',
+        '.layout-tv .har-card .har-btn{display:none;}',
+        '.layout-tv .har-row{scrollbar-width:none;padding:1em .8em 1.4em;margin:0 -.8em;}',
+        '.layout-tv .har-row::-webkit-scrollbar{display:none;}',
+        '.layout-tv .har-modal{width:58em;font-size:1.15em;max-height:88vh;}',
+        '.layout-tv .har-mposter{flex-basis:14em;width:14em;padding-top:21em;}',
+        '@media (prefers-reduced-motion:reduce){.har-poster,.har-btn,.har-overlay,.har-modal{transition:none;animation:none;}.har-poster:hover,.har-poster:focus-visible,.layout-tv .har-poster:focus,.layout-tv .har-btn:focus{transform:none;}}'
     ].join('');
 
     function addStyle() {
@@ -86,6 +131,32 @@
     }
 
     function api() { return window.ApiClient; }
+
+    /* ---------- devices ---------- */
+
+    // Jellyfin puts layout-tv / layout-mobile / layout-desktop on <html>.
+    function isTv() { return document.documentElement.classList.contains('layout-tv'); }
+    function isTouch() {
+        return document.documentElement.classList.contains('layout-mobile') ||
+            (window.matchMedia && window.matchMedia('(hover: none)').matches);
+    }
+    function tapWord() { return isTv() ? 'Select' : isTouch() ? 'Tap' : 'Click'; }
+
+    function focusEl(e) {
+        if (!e) return;
+        try { e.focus({ preventScroll: !isTv() }); } catch (x) { e.focus(); }
+    }
+
+    // Remote "Back" keys on webOS (461), Tizen (10009) and others, plus Escape.
+    function isBackKey(e) {
+        var k = e.key, c = e.keyCode;
+        if (k === 'Escape' || k === 'GoBack' || k === 'BrowserBack' || k === 'XF86Back' || c === 27 || c === 461 || c === 10009) return true;
+        if (k === 'Backspace' || c === 8) {
+            var t = e.target, tag = t && t.tagName;
+            return !(tag === 'INPUT' && /^(text|search|email|url|password|number)$/i.test(t.type)) && tag !== 'TEXTAREA' && !(t && t.isContentEditable);
+        }
+        return false;
+    }
 
     function request(method, path, body) {
         var c = api();
@@ -128,7 +199,7 @@
     }
 
     function openInJellyfin(id) {
-        closeModal();
+        closeModal(true);
         // Go through Jellyfin's own router, as Jellyfin's cards do; a bare hash change can leave a blank page.
         var page = window.Emby && window.Emby.Page;
         var serverId = api().serverId();
@@ -154,7 +225,9 @@
 
     function card(item) {
         var c = el('div', 'har-card');
-        var p = el('div', 'har-poster');
+        var p = el('button', 'har-poster');
+        p.type = 'button';
+        p.setAttribute('aria-label', (item.name || 'Unknown') + (item.year ? ' (' + item.year + ')' : '') + (BADGES[item.status] ? ', ' + BADGES[item.status] : ''));
         if (item.poster) {
             var img = el('img');
             img.loading = 'lazy';
@@ -166,7 +239,7 @@
         }
         if (BADGES[item.status]) setBadge(p, BADGES[item.status], item.status === 'available');
         p.title = item.name || '';
-        p.addEventListener('click', function () { openModal(item, function () { refreshCard(); }); });
+        p.addEventListener('click', function () { openModal(item, function () { refreshCard(); }, p); });
         c.appendChild(p);
         c.appendChild(el('div', 'har-title', item.name || 'Unknown'));
         c.appendChild(el('div', 'har-meta', (item.kind === 'show' ? 'Show' : 'Movie') + (item.year ? ' · ' + item.year : '')));
@@ -190,7 +263,7 @@
             } else if (item.kind === 'show') {
                 btn.textContent = item.status === 'requested' ? 'Seasons…' : 'Request…';
                 if (item.status !== 'requested') btn.classList.add('har-go');
-                btn.onclick = function () { openModal(item, refreshCard); };
+                btn.onclick = function () { openModal(item, refreshCard, btn); };
             } else if (item.status === 'requested') {
                 btn.textContent = 'Requested';
                 btn.disabled = true;
@@ -239,8 +312,18 @@
             if (emptyText) sec.appendChild(el('div', 'har-msg', emptyText));
             return false;
         }
-        var row = el('div', 'har-row');
+        // focuscontainer-x keeps Jellyfin's left/right remote navigation inside the row, like its own rows.
+        var row = el('div', 'har-row focuscontainer-x');
         items.forEach(function (it) { row.appendChild(card(it)); });
+        // Keep the focused card in view when moving with a remote or keyboard.
+        row.addEventListener('focusin', function (e) {
+            var cardEl = e.target.closest && e.target.closest('.har-card');
+            if (!cardEl) return;
+            var left = cardEl.offsetLeft - (row.clientWidth - cardEl.offsetWidth) / 2;
+            if (isTv()) {
+                try { row.scrollTo({ left: left, behavior: 'smooth' }); } catch (x) { row.scrollLeft = left; }
+            }
+        });
         sec.appendChild(row);
         return true;
     }
@@ -248,23 +331,83 @@
     /* ---------- modal with season picker ---------- */
 
     var modalEl = null;
-    function closeModal() {
-        if (modalEl) { modalEl.remove(); modalEl = null; }
-        document.removeEventListener('keydown', onKey, true);
-    }
-    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeModal(); } }
+    var modalOpener = null;
+    var savedOverflow = null;
 
-    function openModal(item, onChange) {
+    function closeModal(noRestore) {
+        if (!modalEl) return;
+        if (noRestore === true) modalOpener = null;
+        modalEl.remove();
+        modalEl = null;
+        window.removeEventListener('keydown', onKey, true);
+        if (savedOverflow !== null) { document.documentElement.style.overflow = savedOverflow; savedOverflow = null; }
+        var back = modalOpener;
+        modalOpener = null;
+        // Give focus back to the card the window came from, so a remote doesn't lose its place.
+        if (back && document.body.contains(back)) focusEl(back);
+    }
+
+    function focusables() {
+        if (!modalEl) return [];
+        var all = modalEl.querySelectorAll('button, select, input, summary, [tabindex]:not([tabindex="-1"])');
+        var out = [];
+        for (var i = 0; i < all.length; i++) {
+            if (!all[i].disabled && all[i].offsetParent !== null) out.push(all[i]);
+        }
+        return out;
+    }
+
+    // Runs before Jellyfin's own key handling (window, capture phase).
+    function onKey(e) {
+        if (!modalEl) return;
+        if (isBackKey(e)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeModal();
+            return;
+        }
+        var t = e.target;
+        // TV remotes send Enter for OK; checkboxes only toggle on Space by default.
+        if ((e.key === 'Enter' || e.keyCode === 13) && t && t.tagName === 'INPUT' && t.type === 'checkbox' && modalEl.contains(t)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (!t.disabled) t.click();
+            return;
+        }
+        // Keep Tab inside the window.
+        if (e.key === 'Tab') {
+            var f = focusables();
+            if (!f.length) return;
+            var i = f.indexOf(document.activeElement);
+            if (e.shiftKey && (i <= 0)) { e.preventDefault(); focusEl(f[f.length - 1]); }
+            else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); focusEl(f[0]); }
+        }
+    }
+
+    // Put focus on the main action once the window has content (remote and keyboard users start there).
+    function focusPrimary(preferred) {
+        if (!modalEl) return;
+        if (preferred && !preferred.disabled && preferred.offsetParent !== null) { focusEl(preferred); return; }
+        var f = focusables().filter(function (x) { return !x.classList.contains('har-close'); });
+        focusEl(f[0] || modalEl.querySelector('.har-close'));
+    }
+
+    function openModal(item, onChange, opener) {
         closeModal();
         addStyle();
+        modalOpener = opener || document.activeElement;
         var ov = el('div', 'har-overlay');
-        var m = el('div', 'har-modal');
+        // focuscontainer keeps Jellyfin's remote navigation inside the window.
+        var m = el('div', 'har-modal focuscontainer');
+        m.setAttribute('role', 'dialog');
+        m.setAttribute('aria-modal', 'true');
+        m.setAttribute('aria-labelledby', 'har-mtitle');
         ov.appendChild(m);
         ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
         var x = el('button', 'har-close', '✕');
         x.type = 'button';
         x.setAttribute('aria-label', 'Close');
-        x.addEventListener('click', closeModal);
+        x.addEventListener('click', function () { closeModal(); });
         m.appendChild(x);
 
         var mp = el('div', 'har-mposter');
@@ -272,7 +415,9 @@
         m.appendChild(mp);
         var body = el('div', 'har-mbody');
         m.appendChild(body);
-        body.appendChild(el('h3', null, item.name || 'Unknown'));
+        var h = el('h3', null, item.name || 'Unknown');
+        h.id = 'har-mtitle';
+        body.appendChild(h);
         var meta = el('div', 'har-mmeta', (item.kind === 'show' ? 'Show' : 'Movie') + (item.year ? ' · ' + item.year : ''));
         body.appendChild(meta);
         if (item.overview) body.appendChild(el('p', 'har-over', item.overview));
@@ -281,7 +426,11 @@
 
         document.body.appendChild(ov);
         modalEl = ov;
-        document.addEventListener('keydown', onKey, true);
+        // Stop the page behind from scrolling (phones especially).
+        savedOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+        window.addEventListener('keydown', onKey, true);
+        focusEl(x); // something inside the window has focus right away; the main action takes it once loaded
 
         if (item.kind === 'show') showSeasons(item, area, meta, onChange);
         else movieActions(item, area, onChange);
@@ -296,17 +445,19 @@
             open.type = 'button';
             open.onclick = function () { openInJellyfin(item.jellyfinId); };
             actions.appendChild(open);
+            focusPrimary(open);
             return;
         }
         var b = el('button', 'har-btn');
         b.type = 'button';
         actions.appendChild(b);
-        if (item.status === 'blocked') { b.textContent = 'Not allowed'; b.disabled = true; return; }
-        if (item.status === 'requested') { b.textContent = 'Already requested'; b.disabled = true; return; }
+        if (item.status === 'blocked') { b.textContent = 'Not allowed'; b.disabled = true; focusPrimary(); return; }
+        if (item.status === 'requested') { b.textContent = 'Already requested'; b.disabled = true; focusPrimary(); return; }
         b.textContent = 'Request movie';
         var opts = optionsBlock('movie', false);
         area.insertBefore(opts.node, actions);
         b.classList.add('har-go');
+        focusPrimary(b);
         b.onclick = function () {
             requestMovie(item, b, function () {
                 b.textContent = 'Requested ✓';
@@ -415,13 +566,15 @@
             var seasons = d.seasons || [];
             if (d.neverAdd) {
                 area.appendChild(el('div', 'har-msg', 'HolyArrs is set to never add this show.'));
+                focusPrimary();
                 return;
             }
 
             var picked = {};
             var boxes = [];
             var tools = el('div', 'har-tools');
-            var selectAll = el('a', null, 'Select all missing');
+            var selectAll = el('button', 'har-link', 'Select all missing');
+            selectAll.type = 'button';
             var futureLbl = el('label');
             var future = el('input');
             future.type = 'checkbox';
@@ -440,6 +593,13 @@
                 cb.disabled = locked;
                 cb.checked = locked;
                 row.appendChild(cb);
+                cb.addEventListener('focus', function () {
+                    // Ring only for remotes and keyboards, not after a tap or click.
+                    var ring = isTv();
+                    if (!ring) { try { ring = cb.matches(':focus-visible'); } catch (x) { ring = !isTouch(); } }
+                    if (ring) row.classList.add('har-focus');
+                });
+                cb.addEventListener('blur', function () { row.classList.remove('har-focus'); });
                 row.appendChild(el('span', 'har-sname', seasonName(s.number)));
                 if (s.episodes) row.appendChild(el('span', 'har-scount', s.episodes + ' ep'));
                 var tag = { have: ['In library', 'har-have'], partial: ['Partly here', 'har-partial'], requested: ['Requested', 'har-req'] }[s.state];
@@ -509,6 +669,8 @@
                 if (!openable && seasons.length) go.style.display = 'none';
             }
             update();
+            var firstOpen = boxes.filter(function (b) { return b.n !== 0; })[0] || boxes[0];
+            focusPrimary(firstOpen ? firstOpen.cb : (go.style.display === 'none' ? (open || null) : go));
 
             go.onclick = function () {
                 var body = { kind: 'show', tmdbId: item.tmdbId, name: item.name, poster: item.poster };
@@ -536,6 +698,7 @@
         }).catch(function (e) {
             area.innerHTML = '';
             area.appendChild(el('div', 'har-msg', 'Could not load seasons: ' + e.message));
+            focusPrimary();
         });
     }
 
@@ -573,7 +736,7 @@
         root.innerHTML = '';
         root.dataset.key = query;
         if (query.length >= 2) {
-            var sec = rowSection(null, 'Request from HolyArrs', 'Not finding it above? Pick a title to request it, or choose seasons for a show.');
+            var sec = rowSection(null, 'Request from HolyArrs', 'Not finding it above? ' + tapWord() + ' a title to request it, or choose seasons for a show.');
             sec.appendChild(el('div', 'har-msg', 'Searching…'));
             root.appendChild(sec);
             cached('s:' + query.toLowerCase(), 120000, function () {
@@ -592,7 +755,7 @@
             ['Coming soon', 'row=upcoming&kind=movie']
         ];
         rows.forEach(function (r, i) {
-            var sec = rowSection(null, r[0], i === 0 ? 'Discover from HolyArrs. Tap a poster for details and seasons.' : null);
+            var sec = rowSection(null, r[0], i === 0 ? 'Discover from HolyArrs. ' + tapWord() + ' a poster for details and seasons.' : null);
             sec.appendChild(el('div', 'har-msg', 'Loading…'));
             root.appendChild(sec);
             cached('d:' + r[1], 600000, function () {
@@ -648,7 +811,7 @@
             if (!pg) return;
             var h = pg.querySelector('.detailPageContent') || pg;
             if (h.querySelector('#' + SIMILAR_ID)) return;
-            var sec = rowSection(SIMILAR_ID, 'More like this to request', 'Not in your library yet. Tap a poster for details, or request it from here.');
+            var sec = rowSection(SIMILAR_ID, 'More like this to request', 'Not in your library yet. ' + tapWord() + ' a poster for details' + (isTv() ? '.' : ', or request it from here.'));
             sec.dataset.key = id;
             fillRow(sec, d.results, null);
             h.appendChild(sec);
@@ -664,5 +827,5 @@
     }
 
     setInterval(tick, 400);
-    window.addEventListener('hashchange', function () { closeModal(); tick(); });
+    window.addEventListener('hashchange', function () { closeModal(true); tick(); });
 })();

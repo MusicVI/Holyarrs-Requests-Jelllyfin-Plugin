@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "1.2.2.0",
+        "changelog": "Important fix: movie and show pages opened blank. The script tag was also being added to Jellyfin's itemDetails-index-html chunk; it is now only added to the real index.html.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases/download/v1.2.2.0/holyarrs-requests_1.2.2.0.zip",
+        "checksum": "32577ce8edc30a7981724f1f4d2c9a09",
+        "timestamp": "2026-12-07T19:08:48Z"
+      },
+      {
         "version": "1.2.1.0",
         "changelog": "Fix: Open and Open in Jellyfin now go through Jellyfin's router, so the show or movie page loads instead of staying blank.",
         "targetAbi": "12.0.0.0",

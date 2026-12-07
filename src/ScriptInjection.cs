@@ -22,13 +22,14 @@ public static class IndexHtmlPatcher
     public static string Patch(PatchRequestPayload payload)
     {
         var html = payload.Contents ?? string.Empty;
-        if (html.Contains("HolyArrsRequests/ClientScript", StringComparison.Ordinal))
+        // Only touch the real page; never a script file whose name merely looks like index.html.
+        if (html.IndexOf("</body>", StringComparison.OrdinalIgnoreCase) < 0 || html.Contains("HolyArrsRequests/ClientScript", StringComparison.Ordinal))
         {
             return html;
         }
 
         var i = html.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
-        return i < 0 ? html + Tag : html.Insert(i, Tag);
+        return html.Insert(i, Tag);
     }
 }
 

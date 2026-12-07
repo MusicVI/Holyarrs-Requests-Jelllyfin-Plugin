@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>HolyArrs Requests</title>
+</head>
+<body>
+<div id="holyArrsRequestsConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <form id="holyArrsRequestsConfigForm">
+                <h2>HolyArrs Requests</h2>
+                <p>Adds a "Request from HolyArrs" row to Jellyfin search. Requests go straight to HolyArrs; no Seerr, Sonarr or Radarr needed.</p>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="HolyArrsUrl" label="HolyArrs address (as this server reaches it)" />
+                    <div class="fieldDescription">For example http://holyarrs:6262 (Docker network) or http://192.168.1.10:6262</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="password" id="ApiKey" label="HolyArrs API key" autocomplete="off" />
+                    <div class="fieldDescription">Stays on the server. Browsers never see it.</div>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="AllowAllUsers" />
+                        <span>Let every Jellyfin user request (otherwise admins only)</span>
+                    </label>
+                </div>
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '6f1b7c1e-3a52-4c1d-9b7e-4a1d2b0c7e11';
+            var page = document.querySelector('#holyArrsRequestsConfigPage');
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    page.querySelector('#HolyArrsUrl').value = config.HolyArrsUrl || '';
+                    page.querySelector('#ApiKey').value = config.ApiKey || '';
+                    page.querySelector('#AllowAllUsers').checked = config.AllowAllUsers !== false;
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+            page.querySelector('#holyArrsRequestsConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    config.HolyArrsUrl = page.querySelector('#HolyArrsUrl').value.trim();
+                    config.ApiKey = page.querySelector('#ApiKey').value.trim();
+                    config.AllowAllUsers = page.querySelector('#AllowAllUsers').checked;
+                    ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                });
+                return false;
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

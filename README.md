@@ -1,0 +1,93 @@
+# HolyArrs Requests for Jellyfin
+
+Request movies and shows from inside Jellyfin, sent straight to HolyArrs. You don't need Seerr, Jellyseerr, Sonarr or Radarr.
+
+The plugin adds to the Jellyfin web app:
+
+- **Search:** a "Request from HolyArrs" row under the normal results, with movies and shows mixed and the most popular first. Each title shows whether it's *In library*, *Requested*, or new.
+- **Discover:** when the search box is empty, rows for **Trending now**, **Popular movies**, **Popular shows** and **Coming soon**.
+- **More like this to request:** on every movie and show page, similar titles you don't have yet.
+- **Request window:** tap any poster to see its details, then:
+  - **Season picker** for shows. Every season is marked *In library*, *Partly here* or *Requested*. Use *Select all missing*, or *Only new episodes from now on*.
+  - **Quality:** Standard or 4K, the request qualities set up in HolyArrs.
+  - **Advanced (admins only):** choose the HolyArrs **library folder** and **quality profile** (Pick rules), as Seerr's advanced request options do.
+- **Open:** titles already in your library open their Jellyfin page.
+
+The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfin, using the signed-in user's own session.
+
+## Requirements
+
+- Jellyfin **12.x**.
+- The [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) plugin, which adds the plugin's script to the Jellyfin web app.
+- A HolyArrs server Jellyfin can reach, and a HolyArrs API key.
+
+## Install
+
+### From the plugin catalog (recommended)
+
+1. In Jellyfin, go to **Dashboard → Plugins → Repositories → +** and add:
+   ```
+   https://raw.githubusercontent.com/strikerromanov/jellyfin-plugin-holyarrs-requests/main/manifest.json
+   ```
+   If you don't have File Transformation yet, add its repository too:
+   ```
+   https://www.iamparadox.dev/jellyfin/plugins/manifest.json
+   ```
+2. In **Catalog**, install **File Transformation** and **HolyArrs Requests**, then restart Jellyfin.
+
+### By hand
+
+Download the zip from [Releases](https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.2.0.0/`, and restart Jellyfin.
+
+## Set up
+
+1. Go to **Dashboard → Plugins → HolyArrs Requests**.
+2. Enter:
+   - **HolyArrs address**, as the *Jellyfin server* reaches it. For example `http://holyarrs:6262` on a shared Docker network, or `http://192.168.1.10:6262`.
+   - **HolyArrs API key**.
+   - **Let every Jellyfin user request**. If this is off, only Jellyfin admins can request.
+3. Save, then reload Jellyfin in your browser (Ctrl+Shift+R).
+
+## How requests reach HolyArrs
+
+| What you do | What the plugin calls in HolyArrs |
+|---|---|
+| Request a movie | `POST /api/v1/asks` with `kind: movie` |
+| Request a show, some seasons, or only new episodes | `POST /api/v1/asks` with `seasons` or `future_only` |
+| Pick Standard or 4K | adds `quality` to the ask |
+| Admin picks a folder or quality profile | adds the title directly: `POST /api/v1/titles` or `POST /api/v1/shows`, then switches on the chosen seasons and starts a search |
+
+Good to know:
+
+- **Requests are made as the owner of the API key.** HolyArrs only lets an outside app act as a member when it has that member's password. In HolyArrs, requests therefore show under the key's owner. The plugin records which Jellyfin user asked in the Jellyfin log and in `requests.json` in the plugin's data folder. If the key's owner may auto-approve, requests are approved right away.
+- **Direct adds (Advanced) skip HolyArrs's Requests page**, the same way Seerr adds straight to Radarr or Sonarr.
+- **Web app only.** The buttons are added to the Jellyfin web app, so the desktop and mobile web apps and the Android app work (the Android app wraps the web app). TV apps such as Android TV, Roku and Swiftfin don't run web plugins.
+- Library folders whose name contains "not managed" are hidden from the Advanced folder list.
+
+## API
+
+Every endpoint needs a signed-in Jellyfin user, except `ClientScript`.
+
+| Endpoint | Use |
+|---|---|
+| `GET /HolyArrsRequests/Search?query=` | Movies and shows from HolyArrs, with library and request status |
+| `GET /HolyArrsRequests/Discover?row=trending\|popular\|upcoming&kind=movie\|show` | One Discover row |
+| `GET /HolyArrsRequests/Similar?itemId=` | Titles like a Jellyfin movie or show that aren't in Jellyfin |
+| `GET /HolyArrsRequests/Show?tmdbId=` | A show's seasons and the status of each |
+| `GET /HolyArrsRequests/Options?kind=` | Qualities; folders and quality profiles for admins |
+| `POST /HolyArrsRequests/Ask` | `{kind, tmdbId, seasons?, futureOnly?, quality?, libraryFolderId?, pickRulesId?}` |
+| `GET /HolyArrsRequests/MyRequests` | The signed-in user's recent requests made through the plugin |
+
+## Build
+
+You need the .NET 10 SDK, or Docker:
+
+```bash
+docker run --rm -v "$PWD":/w -w /w/src mcr.microsoft.com/dotnet/sdk:10.0 dotnet build -c Release -o /w/artifacts/build
+```
+
+Copy `artifacts/build/Jellyfin.Plugin.HolyArrsRequests.dll` into a folder under `<jellyfin config>/plugins/`.
+
+## License
+
+MIT. See [LICENSE](LICENSE). This is a community plugin, not made by or affiliated with the Jellyfin or HolyArrs projects.

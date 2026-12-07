@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "6f1b7c1e-3a52-4c1d-9b7e-4a1d2b0c7e11",
+    "name": "HolyArrs Requests",
+    "description": "Request movies and shows (by season, with quality, folder and profile choices) from Jellyfin, sent straight to HolyArrs. Adds request rows to search, Discover rows, and More like this to request on movie and show pages. Needs the File Transformation plugin.",
+    "overview": "Request from Jellyfin straight into HolyArrs",
+    "owner": "strikerromanov",
+    "category": "General",
+    "imageUrl": "",
+    "versions": [
+      {
+        "version": "1.2.0.0",
+        "changelog": "Season picker, Discover rows, More like this to request, quality choice, admin folder and quality profile.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases/download/v1.2.0.0/holyarrs-requests_1.2.0.0.zip",
+        "checksum": "d4957a6018182380d1a5d97d3f48230a",
+        "timestamp": "2026-12-07T20:00:00Z"
+      }
+    ]
+  }
+]

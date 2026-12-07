@@ -31,7 +31,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 1. In Jellyfin, go to **Dashboard → Plugins → Repositories → +** and add:
    ```
-   https://raw.githubusercontent.com/strikerromanov/jellyfin-plugin-holyarrs-requests/main/manifest.json
+   https://raw.githubusercontent.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/main/manifest.json
    ```
    If you don't have File Transformation yet, add its repository too:
    ```
@@ -41,7 +41,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 ### By hand
 
-Download the zip from [Releases](https://github.com/strikerromanov/jellyfin-plugin-holyarrs-requests/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.3.0.0/`, and restart Jellyfin.
+Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.3.0.0/`, and restart Jellyfin.
 
 ## Set up
 

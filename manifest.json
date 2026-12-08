@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "1.5.0.0",
+        "changelog": "Calendar tab with upcoming episodes and movie release dates from HolyArrs. Download progress on Jellyfin posters and title pages. Admins get a \"Manage in HolyArrs\" link on movie and show pages. Replaces Jellyfin Enhanced's Sonarr and Radarr calendar, links and poster progress.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases/download/v1.5.0.0/holyarrs-requests_1.5.0.0.zip",
+        "checksum": "5ebddf6f69dabda9caf81c3b0f2e9508",
+        "timestamp": "2026-12-08T23:21:26Z"
+      },
+      {
         "version": "1.4.0.0",
         "changelog": "Requests tab: live HolyArrs download progress, finished downloads and every request with its status. Members can cancel waiting requests; admins can approve, turn down and remove. Added as a Home tab through Jellyfin Enhanced, or a header button without it.",
         "targetAbi": "12.0.0.0",

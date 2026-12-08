@@ -17,7 +17,15 @@ The plugin adds to the Jellyfin web app:
   - **Finished in the last 2 days:** completed and failed downloads.
   - **Requests:** every request and where it is: *Waiting for approval*, *Approved · looking for a release*, *Downloading 42%*, *Ready to watch* or *Turned down*. Filter by status, and open a title in Jellyfin or pick more seasons.
   - **Members** see what they requested through Jellyfin and can cancel a request that's still waiting. **Admins** can also see everyone's requests, approve or turn down waiting ones, and remove requests.
-  - The tab is added through [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced)'s tab support. Without Jellyfin Enhanced, a **Requests** button in the header opens the same view. If Jellyfin Enhanced's own Downloads page is on (*Downloads page* in its settings), turn it off: it reads Sonarr, Radarr and Seerr, not HolyArrs.
+- **Calendar tab:** a **Calendar** tab next to Requests, with upcoming episodes and movie release dates (in cinemas, digital, on disc) for everything HolyArrs keeps:
+  - Grouped by day, for the next 45 days. *Past 2 weeks* shows what aired recently, with *In library* or *Not here yet*.
+  - Filter by shows or movies. Episodes with an exact air time show it in your own time zone.
+  - Open an episode or movie in Jellyfin straight from the calendar.
+  - Titles in libraries you can't open stay hidden, as in the rest of Jellyfin.
+- **Download progress on posters:** while HolyArrs downloads a movie or episodes of a show that's already in Jellyfin, its poster shows a progress bar, and its page shows the progress and time left.
+- **Manage in HolyArrs (admins only):** a link on movie and show pages that opens the title in HolyArrs.
+- **Tabs:** Requests and Calendar are added through [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced)'s tab support. Without Jellyfin Enhanced, buttons in the header open the same views.
+- **If you use Jellyfin Enhanced:** turn off the features that read Sonarr, Radarr and Seerr, since this plugin replaces them with HolyArrs: *Downloads page*, *Calendar page*, **arr links*, **arr tags* and **arr poster progress*.
 - **Every screen size:**
   - **TV layout and remotes:** arrow keys move between posters and inside the request window. OK selects. Back closes the window without leaving the page. Cards and text are larger for viewing from across the room.
   - **Phones:** the request window opens as a bottom sheet with the request button always in reach, and tap targets are larger.
@@ -47,7 +55,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 ### By hand
 
-Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.4.0.0/`, and restart Jellyfin.
+Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.5.0.0/`, and restart Jellyfin.
 
 ## Set up
 
@@ -56,6 +64,8 @@ Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requ
    - **HolyArrs address**, as the *Jellyfin server* reaches it. For example `http://holyarrs:6262` on a shared Docker network, or `http://192.168.1.10:6262`.
    - **HolyArrs API key**.
    - **Let every Jellyfin user request**. If this is off, only Jellyfin admins can request.
+   - **HolyArrs address in a browser** (optional), for the admins' *Manage in HolyArrs* link. Leave it blank if browsers use the same address as the server.
+   - **Calendar tab**, **download progress on posters** and the **Manage in HolyArrs link** can each be turned off.
 3. Save, then reload Jellyfin in your browser (Ctrl+Shift+R).
 
 ## How requests reach HolyArrs
@@ -76,7 +86,7 @@ Good to know:
 
 ## API
 
-Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity`, `Cancel` and `Decide` also accept an admin API key.
+Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity`, `Cancel`, `Decide` and `Calendar` also accept an admin API key.
 
 | Endpoint | Use |
 |---|---|
@@ -90,6 +100,9 @@ Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity
 | `GET /HolyArrsRequests/Activity?scope=mine\|all` | Downloads and requests for the Requests tab. `all` is for admins only |
 | `POST /HolyArrsRequests/Requests/{id}/Cancel` | Cancel a request: members while it waits, admins any request not yet in the library |
 | `POST /HolyArrsRequests/Requests/{id}/Decide?approve=true\|false` | Admins: approve or turn down a waiting request |
+| `GET /HolyArrsRequests/Calendar?back=&ahead=` | Episodes and movie release dates, by default from 14 days back to 45 days ahead |
+| `GET /HolyArrsRequests/Progress` | Active downloads by Jellyfin item, for the progress bars |
+| `GET /HolyArrsRequests/Info` | Which extras are on, and (admins only) HolyArrs's browser address |
 
 ## Build
 

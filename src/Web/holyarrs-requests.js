@@ -1,6 +1,7 @@
 /* HolyArrs Requests: request movies and shows (by season) straight from Jellyfin.
    Search page: "Request from HolyArrs" results, or Discover rows when the box is empty.
-   Movie and show pages: "More like this to request". */
+   Movie and show pages: "More like this to request", download progress, and (admins) a link to HolyArrs.
+   Home tabs: Requests (downloads and requests) and Calendar (upcoming episodes and release dates). */
 (function () {
     'use strict';
     if (window.__holyArrsRequests) return;
@@ -169,6 +170,33 @@
         '.har-rq-main:focus-visible,.layout-tv .har-rq-main:focus,.har-recent summary:focus-visible,.layout-tv .har-recent summary:focus{box-shadow:inset 0 0 0 .18em ' + BLUE + ';}',
         '@media (max-width:600px){.har-dl,.har-rq{flex-basis:100%;max-width:none;}.har-thumb{flex-basis:3.4em;width:3.4em;height:5.1em;margin-right:.75em;}.har-rq-acts{padding-left:4.85em;}.har-page{width:100%;padding:1em;}.har-act-head h2{font-size:1.35em;}}',
         '.layout-tv .har-dl,.layout-tv .har-rq{flex-basis:26em;max-width:36em;}',
+        /* Calendar tab */
+        '.har-cal-day{margin:0 0 1.3em;}',
+        '.har-cal-day h3{font-size:1.05em;font-weight:600;margin:0 0 .6em;opacity:.9;}',
+        '.har-cal-day.har-today h3{color:#4fc3f7;opacity:1;}',
+        '.har-cal{flex:1 1 22em;max-width:34em;display:flex;align-items:flex-start;margin:0 .4em .8em;padding:.7em;box-sizing:border-box;border:0;border-radius:.8em;background:rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+        '.har-cal.har-past{opacity:.6;}',
+        '.har-cal:focus{outline:none;}',
+        '.har-cal:focus-visible,.layout-tv .har-cal:focus{box-shadow:inset 0 0 0 .18em ' + BLUE + ';opacity:1;}',
+        '@media (hover:hover){.har-cal:hover{background:rgba(255,255,255,.1);}}',
+        '.har-wide{flex:0 0 8.6em;width:8.6em;height:4.85em;border-radius:.45em;overflow:hidden;background:rgba(255,255,255,.08);margin-right:.9em;display:flex;align-items:center;justify-content:center;font-size:1.3em;font-weight:700;}',
+        '.har-wide span{opacity:.5;}',
+        '.har-wide img{width:100%;height:100%;object-fit:cover;display:block;}',
+        '.har-cal-body{flex:1;min-width:0;}',
+        '.har-cal-line{font-size:.78em;opacity:.6;margin:.1em 0 .4em;}',
+        '@media (max-width:600px){.har-cal{flex-basis:100%;max-width:none;}.har-wide{flex-basis:6.4em;width:6.4em;height:3.6em;margin-right:.75em;}}',
+        '.layout-tv .har-cal{flex-basis:26em;max-width:36em;}',
+        /* Download progress on Jellyfin posters and title pages */
+        '.har-cprog{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:1.2em .45em .4em;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85));color:#fff;font-size:.7em;font-weight:600;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6);}',
+        '.har-cprog .har-bar{height:.4em;margin-top:.3em;}',
+        '.har-dmeta{display:flex;flex-wrap:wrap;align-items:center;margin:.1em 0 .9em;font-size:.92em;}',
+        '.har-dmeta > *{margin:0 1.2em .4em 0;}',
+        '.har-dprog{min-width:14em;max-width:24em;flex:0 1 20em;}',
+        '.har-dprog .har-dl-line{margin-top:0;}',
+        '.har-hlink{color:#4fc3f7;text-decoration:none;padding:.25em .1em;border-radius:.3em;}',
+        '.har-hlink:hover{text-decoration:underline;}',
+        '.har-hlink:focus{outline:none;}',
+        '.har-hlink:focus-visible,.layout-tv .har-hlink:focus{box-shadow:0 0 0 .15em #fff;}',
         '@media (prefers-reduced-motion:reduce){.har-bar-fill{transition:none;}}',
         '@media (prefers-reduced-motion:reduce){.har-poster,.har-btn,.har-overlay,.har-modal{transition:none;animation:none;}.har-poster:hover,.har-poster:focus-visible,.layout-tv .har-poster:focus,.layout-tv .har-btn:focus{transform:none;}}'
     ].join('');
@@ -757,6 +785,8 @@
 
     var views = [];          // mounted Requests views, refreshed while visible
     var tabRegistered = false;
+    var calRegistered = false;
+    var info = null;         // what the server allows: calendar, poster progress, admin link
     var fallbackButton = false;
     var startedAt = Date.now();
 
@@ -1056,11 +1086,13 @@
             var busy = v.data && v.data.downloads && v.data.downloads.length;
             if (Date.now() - v.lastLoad > (busy ? 5000 : 30000)) loadView(v);
         });
+        calViews = calViews.filter(function (v) { return document.body.contains(v.root); });
+        calViews.forEach(function (v) { if (viewVisible(v) && Date.now() - v.lastLoad > 900000) loadCalendar(v); });
     }
 
     // Prefer a real Home tab next to Home and Favorites, through Jellyfin Enhanced's tab API.
     function ensureRequestsTab() {
-        if (tabRegistered) return;
+        if (tabRegistered) { ensureCalendarTab(window.JellyfinEnhanced); return; }
         var je = window.JellyfinEnhanced;
         if (je && je.nativeTabs && typeof je.nativeTabs.register === 'function') {
             je.nativeTabs.register('holyarrs-requests', 'Requests', function (panel) {
@@ -1069,28 +1101,44 @@
                 mountView(wrap);
             }, 'download');
             tabRegistered = true;
-            return;
         }
-        // Without Jellyfin Enhanced: a header button that opens the same view.
-        if (!fallbackButton && Date.now() - startedAt > 12000) addHeaderButton();
+        if (tabRegistered) { ensureCalendarTab(je); return; }
+        // Without Jellyfin Enhanced: header buttons that open the same views.
+        if (!fallbackButton && info && Date.now() - startedAt > 12000) addHeaderButton();
+    }
+
+    function ensureCalendarTab(je) {
+        if (calRegistered || !info || !info.calendar) return;
+        calRegistered = true;
+        je.nativeTabs.register('holyarrs-calendar', 'Calendar', function (panel) {
+            var wrap = el('div', 'har-act-wrap padded-left padded-right');
+            panel.appendChild(wrap);
+            mountCalendar(wrap);
+        }, 'calendar_month');
     }
 
     function addHeaderButton() {
         var right = document.querySelector('.headerRight');
         if (!right) return;
         if (right.querySelector('.har-hdr-btn')) { fallbackButton = true; return; }
-        var b = el('button', 'headerButton headerButtonRight paper-icon-button-light har-hdr-btn');
-        b.type = 'button';
-        b.title = 'Requests';
-        b.setAttribute('aria-label', 'Requests');
-        b.appendChild(el('span', 'material-icons download', null));
-        b.querySelector('span').setAttribute('aria-hidden', 'true');
-        b.onclick = openRequestsPage;
-        right.insertBefore(b, right.firstChild);
+        if (info.calendar) right.insertBefore(headerButton('Calendar', 'calendar_month', function () { openPage('Calendar', mountCalendar); }), right.firstChild);
+        right.insertBefore(headerButton('Requests', 'download', function () { openPage('Requests', mountView); }), right.firstChild);
         fallbackButton = true;
     }
 
-    function openRequestsPage() {
+    function headerButton(label, icon, fn) {
+        var b = el('button', 'headerButton headerButtonRight paper-icon-button-light har-hdr-btn');
+        b.type = 'button';
+        b.title = label;
+        b.setAttribute('aria-label', label);
+        var s = el('span', 'material-icons ' + icon, null);
+        s.setAttribute('aria-hidden', 'true');
+        b.appendChild(s);
+        b.onclick = fn;
+        return b;
+    }
+
+    function openPage(label, mount) {
         closeModal(true);
         addStyle();
         modalOpener = document.activeElement;
@@ -1098,7 +1146,7 @@
         var pg = el('div', 'har-modal har-page focuscontainer');
         pg.setAttribute('role', 'dialog');
         pg.setAttribute('aria-modal', 'true');
-        pg.setAttribute('aria-label', 'Requests');
+        pg.setAttribute('aria-label', label);
         var x = el('button', 'har-close', '✕');
         x.type = 'button';
         x.setAttribute('aria-label', 'Close');
@@ -1111,8 +1159,283 @@
         savedOverflow = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden';
         window.addEventListener('keydown', onKey, true);
-        mountView(pg);
+        mount(pg);
         focusEl(x);
+    }
+
+    /* ---------- settings the server shares ---------- */
+
+    function getInfo() {
+        return cached('info', 300000, function () { return request('GET', 'HolyArrsRequests/Info'); });
+    }
+
+    /* ---------- Calendar tab ---------- */
+
+    var calViews = [];
+    var CAL_KIND = { cinema: 'In cinemas', digital: 'Digital release', physical: 'On disc' };
+    var CAL_FILTERS = [['all', 'All'], ['show', 'Shows'], ['movie', 'Movies']];
+
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function localKey(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+
+    // Episodes with an exact air time land on the viewer's own day; dates without a time stay on their air day.
+    function calDay(e) {
+        if (e.timed && e.date) { var t = new Date(e.date); if (!isNaN(t)) return localKey(t); }
+        return e.airDay || (e.date || '').slice(0, 10);
+    }
+
+    function dayLabel(key) {
+        var p = key.split('-');
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diff = Math.round((d - today) / 86400000);
+        if (diff === 0) return 'Today';
+        if (diff === 1) return 'Tomorrow';
+        if (diff === -1) return 'Yesterday';
+        try { return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); } catch (x) { return d.toDateString(); }
+    }
+
+    function wide(src, name) {
+        var t = el('div', 'har-wide');
+        if (src) { var i = el('img'); i.loading = 'lazy'; i.alt = ''; i.src = src; t.appendChild(i); }
+        else t.appendChild(el('span', null, (name || '?').charAt(0).toUpperCase()));
+        return t;
+    }
+
+    function calendarCard(e, past) {
+        var c = el('button', 'har-cal' + (past ? ' har-past' : ''));
+        c.type = 'button';
+        var img = e.image;
+        if (!img && e.jellyfinId) { try { img = api().getUrl('Items/' + e.jellyfinId + '/Images/Backdrop', { maxWidth: 400, quality: 85 }); } catch (x) { /* none */ } }
+        c.appendChild(wide(img || e.poster, e.name));
+        var b = el('div', 'har-cal-body');
+        var isEp = e.kind === 'episode';
+        b.appendChild(el('div', 'har-dl-title', isEp ? (e.name || 'Unknown') : nameYear(e.name, e.year)));
+        var sub = isEp ? 'S' + e.season + ' · E' + e.episode + (e.episodeName ? ' · ' + e.episodeName : '') : CAL_KIND[e.kind] || '';
+        b.appendChild(el('div', 'har-rq-meta', sub));
+        var line = [];
+        if (e.timed && e.date) { try { line.push(new Date(e.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })); } catch (x) { /* skip */ } }
+        if (e.network) line.push(e.network);
+        if (e.runtime) line.push(e.runtime + ' min');
+        if (line.length) b.appendChild(el('div', 'har-cal-line', line.join(' · ')));
+        var have = e.state === 'in_library' || e.state === 'better_wanted';
+        if (have) b.appendChild(el('span', 'har-pill har-st-ok', 'In library'));
+        else if (past && e.state !== 'not_out_yet') b.appendChild(el('span', 'har-pill har-st-wait', 'Not here yet'));
+        c.appendChild(b);
+        c.setAttribute('aria-label', (e.name || '') + ', ' + sub + ', ' + dayLabel(calDay(e)));
+        c.onclick = function () {
+            var id = e.episodeJellyfinId || e.jellyfinId;
+            if (id) { openInJellyfin(id); return; }
+            openModal({ kind: e.titleKind, tmdbId: e.tmdbId, name: e.name, year: e.year, poster: e.poster, status: 'requested' }, null, c);
+        };
+        return c;
+    }
+
+    function chipButton(label, on, fn) {
+        var s = el('button', 'har-chip' + (on ? ' har-on' : ''), label);
+        s.type = 'button';
+        s.setAttribute('aria-pressed', on ? 'true' : 'false');
+        s.onclick = fn;
+        return s;
+    }
+
+    function renderCalendar(cv) {
+        var root = cv.root;
+        var d = cv.data;
+        root.innerHTML = '';
+        var head = el('div', 'har-act-head');
+        head.appendChild(el('h2', null, 'Calendar'));
+        var tools = el('div', 'har-act-tools');
+        var seg = el('div', 'har-seg');
+        CAL_FILTERS.forEach(function (f) {
+            seg.appendChild(chipButton(f[1], cv.filter === f[0], function () { cv.filter = f[0]; renderCalendar(cv); }));
+        });
+        tools.appendChild(seg);
+        tools.appendChild(chipButton('Past 2 weeks', cv.past, function () { cv.past = !cv.past; renderCalendar(cv); }));
+        var rf = el('button', 'har-chip', 'Refresh');
+        rf.type = 'button';
+        rf.onclick = function () { loadCalendar(cv); };
+        tools.appendChild(rf);
+        head.appendChild(tools);
+        root.appendChild(head);
+
+        if (cv.error && !d) { root.appendChild(el('div', 'har-msg', cv.error)); return; }
+        if (!d) { root.appendChild(el('div', 'har-msg', 'Loading…')); return; }
+
+        var todayKey = localKey(new Date());
+        var days = {};
+        var order = [];
+        d.entries.forEach(function (e) {
+            if (cv.filter !== 'all' && e.titleKind !== cv.filter) return;
+            var k = calDay(e);
+            if (!k || (!cv.past && k < todayKey)) return;
+            if (!days[k]) { days[k] = []; order.push(k); }
+            days[k].push(e);
+        });
+        order.sort();
+        if (!order.length) {
+            root.appendChild(el('div', 'har-msg', cv.filter === 'movie' ? 'No movie release dates in the next 45 days.'
+                : cv.filter === 'show' ? 'No episodes in the next 45 days.' : 'Nothing in the next 45 days.'));
+            return;
+        }
+        order.forEach(function (k) {
+            var sec = el('section', 'har-cal-day' + (k === todayKey ? ' har-today' : ''));
+            sec.appendChild(el('h3', null, dayLabel(k)));
+            var g = el('div', 'har-dl-grid');
+            days[k].sort(function (a, b) { return (a.date || '').localeCompare(b.date || '') || (a.name || '').localeCompare(b.name || ''); });
+            days[k].forEach(function (e) { g.appendChild(calendarCard(e, k < todayKey)); });
+            sec.appendChild(g);
+            root.appendChild(sec);
+        });
+    }
+
+    function keepFocus(root, draw) {
+        var a = document.activeElement;
+        var hadFocus = a && root.contains(a);
+        var key = hadFocus ? (a.textContent || '') + '|' + a.className : null;
+        draw();
+        if (hadFocus) {
+            var same = [].filter.call(root.querySelectorAll('button'), function (b) { return (b.textContent || '') + '|' + b.className === key; })[0];
+            focusEl(same || root.querySelector('button'));
+        }
+    }
+
+    function loadCalendar(cv) {
+        if (cv.loading) return;
+        cv.loading = true;
+        cv.lastLoad = Date.now();
+        request('GET', 'HolyArrsRequests/Calendar').then(function (d) {
+            cv.loading = false;
+            cv.error = null;
+            cv.data = d;
+            keepFocus(cv.root, function () { renderCalendar(cv); });
+        }).catch(function (e) {
+            cv.loading = false;
+            cv.error = 'Could not load the calendar: ' + e.message;
+            if (!cv.data) renderCalendar(cv);
+        });
+    }
+
+    function mountCalendar(container) {
+        addStyle();
+        var root = el('div', 'har-act');
+        container.appendChild(root);
+        var cv = { root: root, filter: 'all', past: false, data: null, lastLoad: 0, loading: false };
+        calViews.push(cv);
+        renderCalendar(cv);
+        loadCalendar(cv);
+        return cv;
+    }
+
+    /* ---------- download progress on posters ---------- */
+
+    var prog = { map: {}, at: 0, loading: false, any: false, paintedAt: 0 };
+
+    function progText(it) {
+        if (it.phase === 'downloading') {
+            var t = 'Downloading ' + pct(it.progress) + '%';
+            var eta = fmtEta(it.etaSeconds);
+            return eta ? t + ' · ' + eta : t;
+        }
+        if (it.phase === 'importing' || it.phase === 'waiting_to_import') return 'Adding to library';
+        return it.label || 'Downloading';
+    }
+
+    function progClass(it) {
+        return it.phase === 'stalled' || it.phase === 'paused' || it.phase === 'needs_a_decision' || it.phase === 'import_refused' ? 'har-bar-wait' : '';
+    }
+
+    function paintCards() {
+        var cards = document.querySelectorAll('.card[data-id]');
+        for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            var it = prog.map[card.getAttribute('data-id')];
+            var box = card.querySelector('.cardScalable') || card.querySelector('.cardBox');
+            if (!box) continue;
+            var o = box.querySelector('.har-cprog');
+            if (!it) { if (o) o.remove(); continue; }
+            var text = it.phase === 'downloading' ? pct(it.progress) + '%' : progText(it);
+            var key = text + '|' + pct(it.progress) + '|' + it.phase;
+            if (o && o.getAttribute('data-k') === key) continue;
+            if (!o) { o = el('div', 'har-cprog'); o.setAttribute('aria-hidden', 'true'); box.appendChild(o); }
+            o.setAttribute('data-k', key);
+            o.innerHTML = '';
+            o.appendChild(el('div', null, text));
+            o.appendChild(bar(it.progress, progClass(it)));
+        }
+    }
+
+    function tickProgress() {
+        if (!info || !info.posterProgress) return;
+        var hasCards = document.querySelector('.card[data-id]');
+        if (!hasCards && !detailsId()) return;
+        if (!prog.loading && Date.now() - prog.at > (prog.any ? 8000 : 60000)) {
+            prog.loading = true;
+            request('GET', 'HolyArrsRequests/Progress').then(function (d) {
+                var m = {};
+                (d.items || []).forEach(function (x) { m[x.jellyfinId] = x; });
+                prog.map = m;
+                prog.any = (d.items || []).length > 0;
+                prog.at = Date.now();
+                prog.loading = false;
+                paintCards();
+            }).catch(function () { prog.loading = false; prog.at = Date.now(); });
+        }
+        if (Date.now() - prog.paintedAt > 1500) { prog.paintedAt = Date.now(); paintCards(); }
+    }
+
+    /* ---------- title pages: progress line and the admin link ---------- */
+
+    function itemInfo(id) {
+        return cached('item:' + id, 600000, function () {
+            var c = api();
+            return c.getItem(c.getCurrentUserId(), id).then(function (item) {
+                if (item.Type === 'Movie' || item.Type === 'Series') return { kind: item.Type === 'Movie' ? 'movie' : 'show', tmdb: (item.ProviderIds || {}).Tmdb, progressId: item.Id };
+                if (!item.SeriesId) return null;
+                return c.getItem(c.getCurrentUserId(), item.SeriesId).then(function (s) {
+                    return { kind: 'show', tmdb: (s.ProviderIds || {}).Tmdb, progressId: s.Id };
+                });
+            });
+        });
+    }
+
+    function tickDetailsExtras() {
+        if (!info) return;
+        var id = detailsId();
+        if (!id) return;
+        var page = visible(document.querySelectorAll('.itemDetailPage'));
+        if (!page) return;
+        var anchor = page.querySelector('.itemMiscInfo-primary');
+        if (!anchor || !anchor.parentNode) return;
+        itemInfo(id).then(function (it) {
+            if (detailsId() !== id) return;
+            var link = it && it.tmdb && info.holyArrsWebUrl ? info.holyArrsWebUrl + '/title/' + it.kind + '/' + encodeURIComponent(it.tmdb) : null;
+            var p = it && info.posterProgress ? prog.map[(it.progressId || '').replace(/-/g, '')] : null;
+            var key = id + '|' + (link || '') + '|' + (p ? progText(p) + pct(p.progress) : '');
+            var box = page.querySelector('.har-dmeta');
+            if (box && box.getAttribute('data-k') === key) return;
+            if (!link && !p) { if (box) box.remove(); return; }
+            if (!box) { box = el('div', 'har-dmeta'); }
+            if (box.previousSibling !== anchor) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+            // Follow the page's own alignment (some themes centre the title block).
+            try { box.style.justifyContent = window.getComputedStyle(anchor).justifyContent || ''; } catch (x) { /* keep default */ }
+            box.setAttribute('data-k', key);
+            box.innerHTML = '';
+            if (p) {
+                var pr = el('div', 'har-dprog');
+                pr.appendChild(el('div', 'har-dl-line', progText(p) + (p.covers ? ' · ' + p.covers : '')));
+                pr.appendChild(bar(p.progress, progClass(p)));
+                box.appendChild(pr);
+            }
+            if (link) {
+                var a = el('a', 'har-hlink', 'Manage in HolyArrs ↗');
+                a.href = link;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                box.appendChild(a);
+            }
+        }).catch(function () { /* quiet on details pages */ });
     }
 
     /* ---------- search page ---------- */
@@ -1236,11 +1559,15 @@
         if (!c || !c.accessToken || !c.accessToken()) return;
         var hash = window.location.hash || '';
         if (/#\/search/i.test(hash)) { addStyle(); tickSearch(); } else { state.searchKey = null; }
-        if (/#\/details/i.test(hash)) { addStyle(); tickDetails(); } else { state.detailsKey = null; }
+        if (/#\/details/i.test(hash)) { addStyle(); tickDetails(); tickDetailsExtras(); } else { state.detailsKey = null; }
+        if (!info && !state.infoLoading) {
+            state.infoLoading = true;
+            getInfo().then(function (i) { info = i; }).catch(function () { state.infoLoading = false; });
+        }
         ensureRequestsTab();
     }
 
     setInterval(tick, 400);
-    setInterval(function () { if (api() && api().accessToken && api().accessToken()) tickViews(); }, 1000);
+    setInterval(function () { if (api() && api().accessToken && api().accessToken()) { tickViews(); tickProgress(); } }, 1000);
     window.addEventListener('hashchange', function () { closeModal(true); tick(); });
 })();

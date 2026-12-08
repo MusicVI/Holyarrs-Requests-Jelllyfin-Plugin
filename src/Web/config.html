@@ -10,10 +10,14 @@
         <div class="content-primary">
             <form id="holyArrsRequestsConfigForm">
                 <h2>HolyArrs Requests</h2>
-                <p>Adds a "Request from HolyArrs" row to Jellyfin search. Requests go straight to HolyArrs; no Seerr, Sonarr or Radarr needed.</p>
+                <p>Request from HolyArrs inside Jellyfin, follow downloads in the Requests tab, and see what's coming in the Calendar tab. No Seerr, Sonarr or Radarr needed.</p>
                 <div class="inputContainer">
                     <input is="emby-input" type="text" id="HolyArrsUrl" label="HolyArrs address (as this server reaches it)" />
-                    <div class="fieldDescription">For example http://holyarrs:6262 (Docker network) or http://192.168.1.10:6262</div>
+                    <div class="fieldDescription">For example http://192.168.1.99:6262</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="HolyArrsWebUrl" label="HolyArrs address in a browser (optional)" />
+                    <div class="fieldDescription">Used for the admins' "Manage in HolyArrs" link. Leave blank if it's the same as above.</div>
                 </div>
                 <div class="inputContainer">
                     <input is="emby-input" type="password" id="ApiKey" label="HolyArrs API key" autocomplete="off" />
@@ -23,6 +27,24 @@
                     <label>
                         <input is="emby-checkbox" type="checkbox" id="AllowAllUsers" />
                         <span>Let every Jellyfin user request (otherwise admins only)</span>
+                    </label>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="ShowCalendar" />
+                        <span>Show the Calendar tab (upcoming episodes and movie release dates)</span>
+                    </label>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="ShowPosterProgress" />
+                        <span>Show download progress on posters and title pages</span>
+                    </label>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="ShowAdminLink" />
+                        <span>Show admins a "Manage in HolyArrs" link on movie and show pages</span>
                     </label>
                 </div>
                 <div>
@@ -41,6 +63,8 @@
                     page.querySelector('#HolyArrsUrl').value = config.HolyArrsUrl || '';
                     page.querySelector('#ApiKey').value = config.ApiKey || '';
                     page.querySelector('#AllowAllUsers').checked = config.AllowAllUsers !== false;
+                    page.querySelector('#HolyArrsWebUrl').value = config.HolyArrsWebUrl || '';
+                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink'].forEach(function (k) { page.querySelector('#' + k).checked = config[k] !== false; });
                     Dashboard.hideLoadingMsg();
                 });
             });
@@ -51,6 +75,8 @@
                     config.HolyArrsUrl = page.querySelector('#HolyArrsUrl').value.trim();
                     config.ApiKey = page.querySelector('#ApiKey').value.trim();
                     config.AllowAllUsers = page.querySelector('#AllowAllUsers').checked;
+                    config.HolyArrsWebUrl = page.querySelector('#HolyArrsWebUrl').value.trim();
+                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink'].forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
                     ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
                 });
                 return false;

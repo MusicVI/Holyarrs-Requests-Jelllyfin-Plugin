@@ -53,6 +53,10 @@
                 <h3 class="sectionTitle">Rules for each person</h3>
                 <div id="harUsers"><p class="fieldDescription">Loading users…</p></div>
                 <h3 class="sectionTitle">Extras</h3>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="StreamingRegion" maxlength="2" label="Streaming country (two letters, optional)" />
+                    <div class="fieldDescription">For "Where to watch" and browsing by streaming service, for example BE or US. Leave blank to use Jellyfin's metadata country.</div>
+                </div>
                 <div class="checkboxContainer">
                     <label>
                         <input is="emby-checkbox" type="checkbox" id="ShowCalendar" />
@@ -130,6 +134,7 @@
                     page.querySelector('#ApiKey').value = config.ApiKey || '';
                     page.querySelector('#AllowAllUsers').checked = config.AllowAllUsers !== false;
                     page.querySelector('#HolyArrsWebUrl').value = config.HolyArrsWebUrl || '';
+                    page.querySelector('#StreamingRegion').value = config.StreamingRegion || '';
                     ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K'].forEach(function (k) { page.querySelector('#' + k).checked = config[k] !== false; });
                     page.querySelector('#DefaultMovieLimit').value = num(config.DefaultMovieLimit);
                     page.querySelector('#DefaultShowLimit').value = num(config.DefaultShowLimit);
@@ -146,6 +151,7 @@
                     config.ApiKey = page.querySelector('#ApiKey').value.trim();
                     config.AllowAllUsers = page.querySelector('#AllowAllUsers').checked;
                     config.HolyArrsWebUrl = page.querySelector('#HolyArrsWebUrl').value.trim();
+                    config.StreamingRegion = page.querySelector('#StreamingRegion').value.trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
                     ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K'].forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
                     config.DefaultMovieLimit = num(page.querySelector('#DefaultMovieLimit').value);
                     config.DefaultShowLimit = num(page.querySelector('#DefaultShowLimit').value);

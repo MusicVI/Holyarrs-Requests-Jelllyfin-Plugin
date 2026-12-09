@@ -86,6 +86,74 @@
         '.har-actions{display:flex;flex-wrap:wrap;}',
         '.har-actions .har-btn{width:auto;padding:.7em 1.3em;font-size:.9em;margin:0 .6em .6em 0;}',
         '.har-opts{margin:.2em 0 1em;}',
+        /* Title, person, genre and service pages */
+        '.har-br{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99990;background:#101218;color:#fff;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;animation:har-fade .15s ease-out;}',
+        '.har-br-bar{position:-webkit-sticky;position:sticky;top:0;z-index:5;display:flex;align-items:center;padding:.6em 3.3%;background:linear-gradient(rgba(16,18,24,.96),rgba(16,18,24,.75));}',
+        '.har-br-crumb{flex:1;min-width:0;margin:0 1em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;}',
+        '.har-ibtn{width:2.6em;height:2.6em;flex:0 0 auto;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}',
+        '.har-ibtn:focus{outline:none;}',
+        '.har-ibtn:focus-visible,.layout-tv .har-ibtn:focus{box-shadow:0 0 0 .15em #fff;}',
+        '.har-hero{position:relative;margin-top:-3.8em;}',
+        '.har-hero-bg{position:absolute;top:0;left:0;right:0;height:38em;max-height:85vh;background-size:cover;background-position:center 20%;opacity:.55;}',
+        '.har-hero-bg:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(to top,#101218 2%,rgba(16,18,24,.55) 55%,rgba(16,18,24,.2));}',
+        '.har-hero-in,.har-person{position:relative;display:flex;align-items:flex-start;padding:7em 3.3% 1em;}',
+        '.har-person{padding-top:2em;}',
+        '.har-hero-poster,.har-person-photo{flex:0 0 14em;width:14em;margin-right:2.2em;border-radius:.8em;overflow:hidden;box-shadow:0 .8em 2em rgba(0,0,0,.55);background:rgba(255,255,255,.06);}',
+        '.har-hero-poster img,.har-person-photo img{width:100%;display:block;}',
+        '.har-hero-body{flex:1;min-width:0;max-width:56em;}',
+        '.har-h1{font-size:2.3em;font-weight:700;line-height:1.15;margin:0 0 .25em;}',
+        '.har-hero-logo{display:block;max-width:22em;max-height:7em;width:auto;height:auto;}',
+        '.har-facts{opacity:.75;font-size:.95em;margin:.2em 0 .7em;}',
+        '.har-tagline{font-style:italic;opacity:.7;margin:.3em 0 .6em;}',
+        '.har-genres{margin:.2em 0 .3em;}',
+        '.har-by{font-size:.9em;opacity:.85;margin:-.4em 0 1em;}',
+        '.har-by .har-link{padding:.1em .15em;min-height:0;}',
+        '.har-req{max-width:38em;}',
+        '.har-links{display:flex;flex-wrap:wrap;margin:.3em 0 .6em;}',
+        '.har-btn.har-lbtn{display:inline-flex;align-items:center;justify-content:center;width:auto;padding:.6em 1.2em;margin:0 .6em .6em 0;font-size:.85em;text-decoration:none;box-sizing:border-box;}',
+        '.har-psec{margin-top:.5em;}',
+        '.har-pcard{flex:0 0 auto;width:8.4em;margin-right:1em;text-align:center;}',
+        '.har-pphoto{display:block;position:relative;width:100%;height:0;padding:100% 0 0;border:0;margin:0;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.08);cursor:pointer;color:#fff;font:inherit;transition:transform .15s;}',
+        '.har-pphoto img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;}',
+        '.har-pinit{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:1.6em;opacity:.6;}',
+        '.har-pphoto:focus{outline:none;}',
+        '.har-pphoto:focus-visible,.layout-tv .har-pphoto:focus{box-shadow:' + RING + ';transform:scale(1.06);}',
+        '.har-pcard .har-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+        '.har-svcs{display:flex;flex-wrap:wrap;}',
+        '.har-svc{display:flex;align-items:center;border:0;border-radius:.6em;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:.85em;padding:.4em .9em .4em .4em;margin:0 .6em .6em 0;cursor:pointer;}',
+        '.har-svc img{width:2.2em;height:2.2em;border-radius:.4em;margin-right:.6em;}',
+        '.har-svc:focus{outline:none;}',
+        '.har-svc:focus-visible,.layout-tv .har-svc:focus{box-shadow:0 0 0 .15em #fff;}',
+        '.har-grid{display:flex;flex-wrap:wrap;margin:.6em -.5em 0;}',
+        '.har-grid .har-card{margin:0 .5em 1.4em;display:flex;flex-direction:column;}',
+        '.har-grid .har-card .har-btn{margin-top:auto;}',
+        '.har-sub2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-.3em;}',
+        '.har-filters{align-items:center;margin-bottom:.4em;}',
+        '.har-have-count{margin-left:.4em;}',
+        '.har-bio{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;margin-bottom:.3em;}',
+        '.har-bio.har-open{display:block;-webkit-line-clamp:unset;}',
+        '.har-blist-head{padding:1.5em 3.3% 0;}',
+        '.har-blist-logo{width:4em;height:4em;border-radius:.7em;display:block;margin-bottom:.6em;}',
+        '.har-trailer{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99995;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;}',
+        '.har-trailer iframe{width:92vw;height:51.75vw;max-height:86vh;max-width:152.9vh;border:0;border-radius:.4em;background:#000;}',
+        '.har-admin{margin:.5em 0 1em;}',
+        '.har-admin-body{padding:.6em 0 .2em;}',
+        '.har-aline{font-size:.9em;margin:.2em 0;}',
+        '.har-warn{color:#ffb74d;}',
+        '.har-admin .har-flabel{margin-top:1em;}',
+        '.har-rels{display:flex;flex-direction:column;}',
+        '.har-rel{padding:.6em .7em;border-radius:.5em;background:rgba(255,255,255,.05);margin-bottom:.45em;}',
+        '.har-rel-top{display:flex;align-items:flex-start;}',
+        '.har-rel-top .har-pill{flex:0 0 auto;margin:.1em .6em 0 0;}',
+        '.har-rel-name{font-size:.85em;word-break:break-word;}',
+        '.har-rel-why{font-size:.75em;opacity:.65;margin:.2em 0 .3em;}',
+        '.har-rel .har-btn.har-lbtn{margin:.3em 0 0;padding:.4em .9em;font-size:.78em;}',
+        '.har-dl-box{flex:1 1 22em;max-width:34em;margin:0 .4em .8em;box-sizing:border-box;border-radius:.8em;background:rgba(255,255,255,.06);}',
+        '.har-dl-box .har-dl{margin:0;max-width:none;width:100%;background:none;}',
+        '.har-dl-acts{padding-top:0;}',
+        '@media (max-width:600px){.har-hero-in,.har-person{padding:5em 4% 1em;flex-wrap:wrap;}.har-person{padding-top:1.2em;}.har-hero-poster,.har-person-photo{flex-basis:7.5em;width:7.5em;margin:0 1em 1em 0;}.har-hero-body{flex-basis:100%;}.har-h1{font-size:1.6em;}.har-hero-logo{max-width:14em;max-height:5em;}.har-pcard{width:6.6em;margin-right:.7em;}.har-blist-head{padding:1em 4% 0;}.har-br-bar{padding:.5em 4%;}.har-grid .har-card{width:calc(33.33% - 1em);}.har-dl-box{flex-basis:100%;max-width:none;}}',
+        '.layout-tv .har-h1{font-size:2.6em;}',
+        '.layout-tv .har-pcard{width:9.5em;}',
         '.har-rules{font-size:.9em;opacity:.8;margin:0 0 .8em;padding:.5em .7em;border-radius:.4em;background:rgba(128,128,128,.15);}',
         '.har-opts > *{margin-bottom:.7em;}',
         '.har-flabel{font-size:.78em;font-weight:600;opacity:.65;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.35em;}',
@@ -330,10 +398,11 @@
         }
         if (BADGES[item.status]) setBadge(p, BADGES[item.status], item.status === 'available');
         p.title = item.name || '';
-        p.addEventListener('click', function () { openModal(item, function () { refreshCard(); }, p); });
+        p.addEventListener('click', function () { openTitle(item, p, null, function () { refreshCard(); }); });
         c.appendChild(p);
         c.appendChild(el('div', 'har-title', item.name || 'Unknown'));
         c.appendChild(el('div', 'har-meta', (item.kind === 'show' ? 'Show' : 'Movie') + (item.year ? ' · ' + item.year : '')));
+        if (item.sub) { var sb = el('div', 'har-meta har-sub2', item.sub); sb.title = item.sub; c.appendChild(sb); }
 
         var btn = el('button', 'har-btn');
         btn.type = 'button';
@@ -354,7 +423,7 @@
             } else if (item.kind === 'show') {
                 btn.textContent = item.status === 'requested' ? 'Seasons…' : 'Request…';
                 if (item.status !== 'requested') btn.classList.add('har-go');
-                btn.onclick = function () { openModal(item, refreshCard, btn); };
+                btn.onclick = function () { openTitle(item, btn, null, refreshCard); };
             } else if (item.status === 'requested') {
                 btn.textContent = 'Requested';
                 btn.disabled = true;
@@ -429,6 +498,7 @@
     function closeModal(noRestore) {
         if (!modalEl) return;
         if (noRestore === true) modalOpener = null;
+        if (br && modalEl === br.ov) br = null;
         modalEl.remove();
         modalEl = null;
         window.removeEventListener('keydown', onKey, true);
@@ -455,7 +525,7 @@
         if (isBackKey(e)) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            closeModal();
+            if (inBrowse()) browseBack(); else closeModal();
             return;
         }
         var t = e.target;
@@ -939,8 +1009,8 @@
         main.setAttribute('aria-label', (r.name || 'Unknown') + ', ' + st.text);
         main.onclick = function () {
             if (r.jellyfinId) { openInJellyfin(r.jellyfinId); return; }
-            openModal({ kind: r.kind, tmdbId: r.tmdbId, name: r.name, year: r.year, poster: r.poster, status: 'requested' },
-                function () { loadView(view, true); }, main);
+            openTitle({ kind: r.kind, tmdbId: r.tmdbId, name: r.name, year: r.year, poster: r.poster, status: 'requested' },
+                main, null, function () { loadView(view, true); });
         };
         c.appendChild(main);
 
@@ -1010,7 +1080,13 @@
         s1.appendChild(el('h3', null, 'Downloading now'));
         if (d.downloads.length) {
             var g = el('div', 'har-dl-grid');
-            d.downloads.forEach(function (x) { g.appendChild(downloadCard(x)); });
+            d.downloads.forEach(function (x) {
+                if (!d.isAdmin || !x.id) { g.appendChild(downloadCard(x)); return; }
+                var box = el('div', 'har-dl-box');
+                box.appendChild(downloadCard(x));
+                box.appendChild(downloadActions(x, view));
+                g.appendChild(box);
+            });
             s1.appendChild(g);
         } else {
             s1.appendChild(el('div', 'har-msg', 'Nothing is downloading right now.'));
@@ -1315,8 +1391,16 @@
                     openReportModal({ itemId: id, name: it.name, what: it.what }, b);
                 });
                 rb.setAttribute('data-for', id);
-                row.appendChild(rb);
+                row.insertBefore(rb, row.querySelector('.har-tools-btn'));
             }).catch(function () { state.reportFor = null; });
+        }
+        // Admins: search now, releases and seasons, on the title page's admin panel.
+        if (info.isAdmin && it.tmdb && it.kind && (it.type === 'Movie' || it.type === 'Series') && !row.querySelector('.har-tools-btn')) {
+            var tb = detailButton('har-tools-btn', 'tune', 'HolyArrs tools', function (b) {
+                openTitle({ kind: it.kind, tmdbId: it.tmdb, name: it.name, year: it.year, poster: jellyfinPoster(id) }, b, { admin: true });
+            });
+            tb.setAttribute('data-for', id);
+            row.appendChild(tb);
         }
         if (it.type === 'Series' && it.tmdb && info.canRequest && !row.querySelector('.har-more-btn') && state.moreFor !== id) {
             state.moreFor = id;
@@ -1431,6 +1515,596 @@
             sec.appendChild(det);
         }
         return sec;
+    }
+
+    /* ---------- title, person, genre and streaming service pages ---------- */
+
+    // One full-screen page with its own history: title -> actor -> title -> ... Back goes one step back.
+    var br = null;
+
+    function inBrowse() { return !!(br && modalEl === br.ov); }
+
+    function openTitle(item, opener, opts, onChange) {
+        browseGo({ type: 'title', kind: item.kind, tmdbId: String(item.tmdbId), item: item, admin: !!(opts && opts.admin), onChange: onChange }, opener);
+    }
+    function openPerson(id, name, opener) { browseGo({ type: 'person', id: String(id), name: name }, opener); }
+    function openGenre(name, opener) { browseGo({ type: 'genre', name: name }, opener); }
+    function openService(s, opener) { browseGo({ type: 'service', id: s.id, name: s.name, logo: s.logo }, opener); }
+
+    function iconButton(icon, label, fn) {
+        var b = el('button', 'har-ibtn');
+        b.type = 'button';
+        b.title = label;
+        b.setAttribute('aria-label', label);
+        var s = el('span', 'material-icons ' + icon);
+        s.setAttribute('aria-hidden', 'true');
+        b.appendChild(s);
+        b.onclick = fn;
+        return b;
+    }
+
+    function browseGo(entry, opener) {
+        if (!inBrowse()) {
+            closeModal(true);
+            addStyle();
+            modalOpener = opener || document.activeElement;
+            var ov = el('div', 'har-br focuscontainer');
+            ov.setAttribute('role', 'dialog');
+            ov.setAttribute('aria-modal', 'true');
+            var top = el('div', 'har-br-bar');
+            var back = iconButton('arrow_back', 'Back', function () { browseBack(); });
+            var crumb = el('div', 'har-br-crumb');
+            var close = iconButton('close', 'Close', function () { closeModal(); });
+            top.appendChild(back);
+            top.appendChild(crumb);
+            top.appendChild(close);
+            var body = el('div', 'har-br-body');
+            ov.appendChild(top);
+            ov.appendChild(body);
+            document.body.appendChild(ov);
+            br = { ov: ov, body: body, back: back, crumb: crumb, stack: [], seq: 0, trailer: null };
+            modalEl = ov;
+            savedOverflow = document.documentElement.style.overflow;
+            document.documentElement.style.overflow = 'hidden';
+            window.addEventListener('keydown', onKey, true);
+        } else if (br.stack.length) {
+            br.stack[br.stack.length - 1].scroll = br.ov.scrollTop;
+        }
+        br.stack.push(entry);
+        browseRender(false);
+    }
+
+    function browseBack() {
+        if (!br) return;
+        if (br.trailer) { closeTrailer(); return; }
+        if (br.stack.length <= 1) { closeModal(); return; }
+        br.stack.pop();
+        browseRender(true);
+    }
+
+    function stale(my) { return !br || br.seq !== my; }
+
+    function browseRender(restore) {
+        var e = br.stack[br.stack.length - 1];
+        var my = ++br.seq;
+        closeTrailer();
+        br.body.innerHTML = '';
+        br.ov.scrollTop = 0;
+        br.back.title = br.stack.length > 1 ? 'Back' : 'Close';
+        br.back.setAttribute('aria-label', br.back.title);
+        br.crumb.textContent = e.type === 'genre' ? e.name : e.type === 'service' ? e.name : (e.name || (e.item && e.item.name) || '');
+        br.ov.setAttribute('aria-label', br.crumb.textContent || 'Details');
+        focusEl(br.back);
+        function done(focusTarget) {
+            if (stale(my)) return;
+            if (restore && e.scroll) br.ov.scrollTop = e.scroll;
+            if (focusTarget) focusEl(focusTarget);
+        }
+        if (e.type === 'title') renderTitle(e, my, done);
+        else if (e.type === 'person') renderPerson(e, my, done);
+        else renderBrowseList(e, my, done);
+    }
+
+    function closeTrailer() {
+        if (br && br.trailer) {
+            var opener = br.trailer.opener;
+            br.trailer.remove();
+            br.trailer = null;
+            if (opener && document.body.contains(opener)) focusEl(opener);
+        }
+    }
+
+    function openTrailer(key, name, opener) {
+        closeTrailer();
+        var t = el('div', 'har-trailer');
+        var f = el('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(key) + '?autoplay=1&rel=0&modestbranding=1';
+        f.title = 'Trailer: ' + (name || '');
+        f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+        f.setAttribute('allowfullscreen', '');
+        var x = el('button', 'har-close', '✕');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Close trailer');
+        x.onclick = closeTrailer;
+        t.appendChild(f);
+        t.appendChild(x);
+        t.addEventListener('click', function (ev) { if (ev.target === t) closeTrailer(); });
+        t.opener = opener;
+        br.ov.appendChild(t);
+        br.trailer = t;
+        focusEl(x);
+    }
+
+    function linkButton(label, href) {
+        var a = el('a', 'har-btn har-lbtn', label);
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        return a;
+    }
+
+    function actionButton(label, cls, fn) {
+        var b = el('button', 'har-btn har-lbtn ' + (cls || ''), label);
+        b.type = 'button';
+        b.onclick = function () { fn(b); };
+        return b;
+    }
+
+    function runtimeText(min) {
+        if (!min) return null;
+        var h = Math.floor(min / 60), m = min % 60;
+        return (h ? h + 'h ' : '') + (m ? m + 'm' : '');
+    }
+
+    function personCard(p) {
+        var c = el('div', 'har-pcard');
+        var b = el('button', 'har-pphoto');
+        b.type = 'button';
+        b.setAttribute('aria-label', (p.name || '') + (p.character ? ', ' + p.character : ''));
+        if (p.profile) { var img = el('img'); img.loading = 'lazy'; img.alt = ''; img.src = p.profile; b.appendChild(img); }
+        else b.appendChild(el('span', 'har-pinit', (p.name || '?').split(' ').map(function (w) { return w.charAt(0); }).slice(0, 2).join('')));
+        b.onclick = function () { openPerson(p.id, p.name, b); };
+        c.appendChild(b);
+        c.appendChild(el('div', 'har-title', p.name || ''));
+        var sub = p.character || (p.department && p.department !== 'Acting' ? p.department : null) || (p.knownFor && p.knownFor.length ? p.knownFor.join(', ') : null);
+        if (sub) c.appendChild(el('div', 'har-meta', sub));
+        return c;
+    }
+
+    function personRow(sec, people) {
+        var row = el('div', 'har-row focuscontainer-x');
+        people.forEach(function (p) { if (p.id) row.appendChild(personCard(p)); });
+        sec.appendChild(row);
+    }
+
+    function pageSection(title) {
+        var s = el('div', 'har-sec har-psec');
+        if (title) s.appendChild(el('h2', null, title));
+        br.body.appendChild(s);
+        return s;
+    }
+
+    function grid(items) {
+        var g = el('div', 'har-grid');
+        items.forEach(function (it) { g.appendChild(card(it)); });
+        return g;
+    }
+
+    function renderTitle(e, my, done) {
+        var it = e.item || { kind: e.kind, tmdbId: e.tmdbId };
+        var hero = el('div', 'har-hero');
+        var bg = el('div', 'har-hero-bg');
+        hero.appendChild(bg);
+        var inner = el('div', 'har-hero-in');
+        hero.appendChild(inner);
+        var pw = el('div', 'har-hero-poster');
+        inner.appendChild(pw);
+        var hb = el('div', 'har-hero-body');
+        inner.appendChild(hb);
+        var h = el('h1', 'har-h1', it.name || '');
+        hb.appendChild(h);
+        var facts = el('div', 'har-facts', (it.kind === 'show' ? 'Show' : 'Movie') + (it.year ? ' · ' + it.year : ''));
+        hb.appendChild(facts);
+        var loading = el('div', 'har-msg', 'Loading…');
+        hb.appendChild(loading);
+        br.body.appendChild(hero);
+        function poster(src) {
+            pw.innerHTML = '';
+            if (!src) { pw.style.display = 'none'; return; }
+            pw.style.display = '';
+            var img = el('img'); img.alt = ''; img.src = src; pw.appendChild(img);
+        }
+        poster(it.poster);
+
+        cached('title:' + it.kind + ':' + it.tmdbId, 300000, function () {
+            return request('GET', 'HolyArrsRequests/Title?kind=' + it.kind + '&tmdbId=' + encodeURIComponent(it.tmdbId));
+        }).then(function (d) {
+            if (stale(my)) return;
+            loading.remove();
+            it.name = d.name || it.name;
+            it.year = d.year || it.year;
+            it.poster = d.poster || it.poster;
+            it.overview = d.overview || it.overview;
+            it.status = d.status;
+            it.jellyfinId = d.jellyfinId;
+            br.crumb.textContent = it.name || '';
+            if (d.backdrop) bg.style.backgroundImage = 'url("' + d.backdrop.replace(/"/g, '%22') + '")';
+            poster(it.poster);
+            if (d.logo) {
+                h.textContent = '';
+                var lg = el('img', 'har-hero-logo');
+                lg.alt = it.name || '';
+                lg.src = d.logo;
+                h.appendChild(lg);
+            } else {
+                h.textContent = it.name || '';
+            }
+
+            var f = [it.kind === 'show' ? 'Show' : 'Movie'];
+            if (d.year) f.push(d.kind === 'show' && d.lastAired && d.state === 'Ended' && d.lastAired.slice(0, 4) !== String(d.year) ? d.year + '–' + d.lastAired.slice(0, 4) : String(d.year));
+            if (d.seasons) f.push(d.seasons + (d.seasons === 1 ? ' season' : ' seasons'));
+            if (runtimeText(d.runtime)) f.push(runtimeText(d.runtime));
+            if (d.rating) f.push(d.rating);
+            if (d.score) f.push('★ ' + d.score.toFixed(1));
+            if (d.kind === 'show' && d.state) f.push(d.state);
+            facts.textContent = f.join(' · ');
+
+            if (d.genres && d.genres.length) {
+                var gc = el('div', 'har-chips har-genres');
+                d.genres.forEach(function (g) {
+                    var c = chipButton(g, false, function () { openGenre(g, c); });
+                    gc.appendChild(c);
+                });
+                hb.appendChild(gc);
+            }
+            if (d.tagline) hb.appendChild(el('p', 'har-tagline', d.tagline));
+            if (d.overview) hb.appendChild(el('p', 'har-over', d.overview));
+            var lead = (d.crew || []).filter(function (p) { return p.role === 'director' || p.role === 'creator'; });
+            if (lead.length) {
+                var by = el('div', 'har-by');
+                by.appendChild(el('span', null, (lead[0].role === 'creator' ? 'Created by ' : 'Directed by ')));
+                lead.slice(0, 3).forEach(function (p, i) {
+                    if (i) by.appendChild(el('span', null, ', '));
+                    var a = el('button', 'har-link', p.name);
+                    a.type = 'button';
+                    a.onclick = function () { openPerson(p.id, p.name, a); };
+                    by.appendChild(a);
+                });
+                hb.appendChild(by);
+            }
+
+            // Request (or play), with the same choices as the request window.
+            var area = el('div', 'har-req');
+            hb.appendChild(area);
+            var item = { kind: d.kind, tmdbId: d.tmdbId, name: it.name, year: it.year, poster: it.poster, overview: it.overview, status: d.status, jellyfinId: d.jellyfinId };
+            var changed = function () {
+                it.status = item.status;
+                delete cache['title:' + it.kind + ':' + it.tmdbId];
+                if (e.onChange) e.onChange();
+            };
+            if (d.kind === 'show') showSeasons(item, area, el('div'), changed);
+            else movieActions(item, area, changed);
+
+            var links = el('div', 'har-links');
+            if (d.trailer && d.trailer.key) {
+                links.appendChild(actionButton('▶ Trailer', '', function (b) { openTrailer(d.trailer.key, it.name, b); }));
+            }
+            if (!isTv()) {
+                if (d.imdbId) links.appendChild(linkButton('IMDb ↗', 'https://www.imdb.com/title/' + encodeURIComponent(d.imdbId) + '/'));
+                links.appendChild(linkButton('TMDB ↗', 'https://www.themoviedb.org/' + (d.kind === 'show' ? 'tv' : 'movie') + '/' + encodeURIComponent(d.tmdbId)));
+                if (info && info.holyArrsWebUrl) links.appendChild(linkButton('HolyArrs ↗', info.holyArrsWebUrl + '/title/' + d.kind + '/' + encodeURIComponent(d.tmdbId)));
+            }
+            if (links.children.length) hb.appendChild(links);
+
+            if (d.streaming && d.streaming.length) {
+                var ws = pageSection('Where to watch');
+                var sv = el('div', 'har-svcs');
+                d.streaming.forEach(function (s) {
+                    var b = el('button', 'har-svc');
+                    b.type = 'button';
+                    b.title = 'More on ' + s.name;
+                    b.setAttribute('aria-label', 'More on ' + s.name);
+                    if (s.logo) { var im = el('img'); im.alt = ''; im.src = s.logo; b.appendChild(im); }
+                    b.appendChild(el('span', null, s.name));
+                    b.onclick = function () { openService(s, b); };
+                    sv.appendChild(b);
+                });
+                ws.appendChild(sv);
+            }
+            if (d.cast && d.cast.length) personRow(pageSection('Cast'), d.cast);
+            if (d.titleId) adminPanel(pageSection(null), d, e.admin);
+            if (d.similar && d.similar.length) fillRow(pageSection('More like this'), d.similar, null);
+            cached('more:' + it.kind + ':' + it.tmdbId, 600000, function () {
+                return request('GET', 'HolyArrsRequests/MoreFrom?kind=' + it.kind + '&tmdbId=' + encodeURIComponent(it.tmdbId));
+            }).then(function (m) {
+                if (stale(my) || !m.results || !m.results.length) return;
+                fillRow(pageSection('More from ' + m.person + (m.role === 'creator' ? ' (creator)' : ' (director)')), m.results, null);
+            }).catch(function () { /* optional row */ });
+            done();
+        }).catch(function (err) {
+            if (stale(my)) return;
+            loading.textContent = 'Could not load: ' + err.message;
+            done();
+        });
+    }
+
+    function renderPerson(e, my, done) {
+        var head = el('div', 'har-person');
+        var ph = el('div', 'har-person-photo');
+        head.appendChild(ph);
+        var hb = el('div', 'har-hero-body');
+        head.appendChild(hb);
+        hb.appendChild(el('h1', 'har-h1', e.name || ''));
+        var loading = el('div', 'har-msg', 'Loading…');
+        hb.appendChild(loading);
+        br.body.appendChild(head);
+
+        cached('person:' + e.id, 600000, function () {
+            return request('GET', 'HolyArrsRequests/Person?tmdbId=' + encodeURIComponent(e.id));
+        }).then(function (p) {
+            if (stale(my)) return;
+            loading.remove();
+            e.name = p.name || e.name;
+            br.crumb.textContent = e.name || '';
+            hb.firstChild.textContent = e.name || '';
+            if (p.profile) { var img = el('img'); img.alt = ''; img.src = p.profile; ph.appendChild(img); } else ph.style.display = 'none';
+            var f = [];
+            if (p.department) f.push(p.department === 'Acting' ? 'Actor' : p.department);
+            if (p.birthday) {
+                var born = new Date(p.birthday + 'T00:00:00');
+                var end = p.deathday ? new Date(p.deathday + 'T00:00:00') : new Date();
+                var age = end.getFullYear() - born.getFullYear() - ((end.getMonth() < born.getMonth() || (end.getMonth() === born.getMonth() && end.getDate() < born.getDate())) ? 1 : 0);
+                f.push('Born ' + born.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + (p.deathday ? '' : ' (' + age + ')'));
+                if (p.deathday) f.push('Died ' + end.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + ' (' + age + ')');
+            }
+            if (p.birthplace) f.push(p.birthplace);
+            if (f.length) hb.appendChild(el('div', 'har-facts', f.join(' · ')));
+            if (p.biography) {
+                var bio = el('p', 'har-over har-bio', p.biography);
+                hb.appendChild(bio);
+                if (p.biography.length > 420) {
+                    var more = el('button', 'har-link', 'Read more');
+                    more.type = 'button';
+                    more.onclick = function () { var open = bio.classList.toggle('har-open'); more.textContent = open ? 'Show less' : 'Read more'; };
+                    hb.appendChild(more);
+                }
+            }
+            var links = el('div', 'har-links');
+            if (p.jellyfinId) links.appendChild(actionButton('Open in Jellyfin', '', function () { openInJellyfin(p.jellyfinId); }));
+            if (!isTv()) {
+                if (p.imdbId) links.appendChild(linkButton('IMDb ↗', 'https://www.imdb.com/name/' + encodeURIComponent(p.imdbId) + '/'));
+                links.appendChild(linkButton('TMDB ↗', 'https://www.themoviedb.org/person/' + encodeURIComponent(p.id)));
+            }
+            if (links.children.length) hb.appendChild(links);
+
+            // Everything they're in, filtered by kind; "not in my library" hides what's already here.
+            var all = (p.movies || []).concat(p.shows || []).sort(function (a, b) { return (b.year || 9999) - (a.year || 9999); });
+            var sec = pageSection('Movies and shows');
+            var bar = el('div', 'har-chips har-filters');
+            sec.appendChild(bar);
+            var holder = el('div');
+            sec.appendChild(holder);
+            var st = e.filter || (e.filter = { kind: 'all', missing: false });
+            function draw() {
+                var list = all.filter(function (x) { return (st.kind === 'all' || x.kind === st.kind) && (!st.missing || x.status !== 'available'); });
+                keepFocus(sec, function () {
+                    bar.innerHTML = '';
+                    [['all', 'All', all.length], ['movie', 'Movies', (p.movies || []).length], ['show', 'Shows', (p.shows || []).length]].forEach(function (k) {
+                        bar.appendChild(chipButton(k[1] + ' (' + k[2] + ')', st.kind === k[0], function () { st.kind = k[0]; draw(); }));
+                    });
+                    var have = all.filter(function (x) { return x.status === 'available'; }).length;
+                    bar.appendChild(chipButton('Not in my library', st.missing, function () { st.missing = !st.missing; draw(); }));
+                    if (have) bar.appendChild(el('span', 'har-note har-have-count', have + ' in your library'));
+                    holder.innerHTML = '';
+                    if (!list.length) holder.appendChild(el('div', 'har-msg', 'Nothing here.'));
+                    else holder.appendChild(grid(list));
+                    if (p.showsNote && st.kind !== 'movie') holder.appendChild(el('div', 'har-note', p.showsNote));
+                });
+            }
+            draw();
+            done(bar.querySelector('.har-chip'));
+        }).catch(function (err) {
+            if (stale(my)) return;
+            loading.textContent = 'Could not load: ' + err.message;
+            done();
+        });
+    }
+
+    // A genre or a streaming service: popular movies and shows, in a grid.
+    function renderBrowseList(e, my, done) {
+        var head = el('div', 'har-blist-head');
+        if (e.logo) { var lg = el('img', 'har-blist-logo'); lg.alt = ''; lg.src = e.logo; head.appendChild(lg); }
+        head.appendChild(el('h1', 'har-h1', e.name));
+        head.appendChild(el('p', 'har-sub', e.type === 'genre' ? 'Popular ' + e.name.toLowerCase() + ' titles to request.' : 'Popular on ' + e.name + ' right now.'));
+        br.body.appendChild(head);
+        var sec = pageSection(null);
+        var bar = el('div', 'har-chips har-filters');
+        sec.appendChild(bar);
+        var holder = el('div');
+        sec.appendChild(holder);
+        holder.appendChild(el('div', 'har-msg', 'Loading…'));
+        var q = e.type === 'genre' ? 'row=genre&g=' + encodeURIComponent(e.name) : 'row=services&services=' + encodeURIComponent(e.id);
+        function load(kind) {
+            return cached('d:' + q + '&kind=' + kind, 600000, function () {
+                return request('GET', 'HolyArrsRequests/Discover?' + q + '&kind=' + kind);
+            }).then(function (d) { return d.results || []; }, function () { return []; });
+        }
+        Promise.all([load('movie'), load('show')]).then(function (r) {
+            if (stale(my)) return;
+            var lists = { movie: r[0], show: r[1] };
+            e.kind = e.kind || (lists.movie.length || !lists.show.length ? 'movie' : 'show');
+            function draw() {
+                keepFocus(sec, function () {
+                    bar.innerHTML = '';
+                    [['movie', 'Movies'], ['show', 'Shows']].forEach(function (k) {
+                        if (lists[k[0]].length) bar.appendChild(chipButton(k[1], e.kind === k[0], function () { e.kind = k[0]; draw(); }));
+                    });
+                    holder.innerHTML = '';
+                    var list = lists[e.kind];
+                    if (!list.length) holder.appendChild(el('div', 'har-msg', 'Nothing found.'));
+                    else holder.appendChild(grid(list));
+                });
+            }
+            draw();
+            done(bar.querySelector('.har-chip'));
+        });
+    }
+
+    /* ---------- admin tools: search now, releases, seasons ---------- */
+
+    function adminPanel(sec, d, startOpen) {
+        var box = el('details', 'har-adv har-admin');
+        box.appendChild(el('summary', null, 'HolyArrs tools (admins)'));
+        var body = el('div', 'har-admin-body');
+        box.appendChild(body);
+        sec.appendChild(box);
+        var loaded = false;
+        function load() {
+            loaded = true;
+            body.innerHTML = '';
+            body.appendChild(el('div', 'har-msg', 'Loading…'));
+            request('GET', 'HolyArrsRequests/Admin/Title?kind=' + d.kind + '&tmdbId=' + encodeURIComponent(d.tmdbId)).then(function (a) {
+                body.innerHTML = '';
+                if (!a.titleId) { body.appendChild(el('div', 'har-msg', 'HolyArrs doesn\'t keep this title yet.')); return; }
+                (a.slots || []).forEach(function (s) {
+                    body.appendChild(el('div', 'har-aline', (a.slots.length > 1 ? s.version + ': ' : '') + (s.label || s.state) + (s.reason ? ' · ' + s.reason : '')));
+                });
+                var where = [a.folder, a.rules ? 'Quality profile: ' + a.rules : null].filter(Boolean).join(' · ');
+                if (where) body.appendChild(el('div', 'har-note', where));
+                if (a.gate) body.appendChild(el('div', 'har-note', a.gate));
+                if (a.outcome) body.appendChild(el('div', 'har-aline har-warn', a.outcome));
+                var acts = el('div', 'har-links');
+                acts.appendChild(actionButton('Search now', 'har-go', function (b) {
+                    b.disabled = true;
+                    request('POST', 'HolyArrsRequests/Admin/Title/' + a.titleId + '/Search').then(function () {
+                        toast('Searching for ' + (a.name || d.name) + '…');
+                        setTimeout(function () { if (document.body.contains(body)) load(); }, 9000);
+                    }).catch(function (x) { b.disabled = false; toast(x.message); });
+                }));
+                acts.appendChild(actionButton('Refresh', '', function () { load(); }));
+                body.appendChild(acts);
+
+                if (a.seasons && a.seasons.length) {
+                    body.appendChild(el('div', 'har-flabel', 'Keep seasons up to date'));
+                    var list = el('div', 'har-seasons');
+                    a.seasons.forEach(function (s) {
+                        var row = el('label', 'har-season');
+                        var cb = el('input');
+                        cb.type = 'checkbox';
+                        cb.checked = !!s.keep;
+                        row.appendChild(cb);
+                        row.appendChild(el('span', 'har-sname', s.name || seasonName(s.number)));
+                        row.appendChild(el('span', 'har-scount', (s.inLibrary || 0) + ' of ' + (s.aired || s.episodes || 0) + ' here' + (s.downloading ? ' · ' + s.downloading + ' downloading' : '')));
+                        cb.onchange = function () {
+                            cb.disabled = true;
+                            request('POST', 'HolyArrsRequests/Admin/Title/' + a.titleId + '/Season/' + s.number + '?keep=' + cb.checked).then(function () {
+                                cb.disabled = false;
+                                toast((cb.checked ? 'Keeping ' : 'Stopped keeping ') + (s.name || seasonName(s.number)) + ' up to date.');
+                            }).catch(function (x) { cb.disabled = false; cb.checked = !cb.checked; toast(x.message); });
+                        };
+                        list.appendChild(row);
+                    });
+                    body.appendChild(list);
+                }
+
+                body.appendChild(el('div', 'har-flabel', 'Releases found' + (a.releasesTotal ? ' (' + a.releasesTotal + ')' : '')));
+                if (!a.releases || !a.releases.length) {
+                    body.appendChild(el('div', 'har-msg', 'No releases from the last search.'));
+                    return;
+                }
+                var rl = el('div', 'har-rels');
+                a.releases.forEach(function (r) {
+                    var c = el('div', 'har-rel');
+                    var top = el('div', 'har-rel-top');
+                    var cls = r.state === 'chosen' ? 'har-st-ok' : r.passed ? 'har-st-busy' : 'har-st-bad';
+                    var word = r.state === 'chosen' ? 'Chosen' : r.passed ? (r.rank ? '#' + r.rank : 'Passed') : 'Refused';
+                    top.appendChild(el('span', 'har-pill ' + cls, word));
+                    top.appendChild(el('span', 'har-rel-name', r.name));
+                    c.appendChild(top);
+                    var meta = [fmtSize(r.size), r.source, r.protocol, r.step ? r.step.replace(/_/g, ' ') : null, r.points != null ? r.points + ' points' : null, r.publishedAt ? ago(r.publishedAt) : null].filter(Boolean);
+                    c.appendChild(el('div', 'har-note', meta.join(' · ')));
+                    if (r.reasons && r.reasons.length) c.appendChild(el('div', 'har-rel-why', r.reasons.join(' · ')));
+                    if (r.state !== 'chosen') {
+                        var pick = actionButton(r.passed && !r.needsForce ? 'Download this' : 'Download anyway', '', function (b) {
+                            var force = !r.passed || r.needsForce;
+                            if (force && !window.confirm('HolyArrs refused this release' + (r.reasons && r.reasons.length ? ': ' + r.reasons[0] : '') + '. Download it anyway?')) return;
+                            b.disabled = true;
+                            request('POST', 'HolyArrsRequests/Admin/Release/' + r.id + '/Choose?force=' + force).then(function (res) {
+                                toast('Sent to the downloader.' + (res && res.warning ? ' ' + res.warning : ''));
+                                load();
+                            }).catch(function (x) { b.disabled = false; toast(x.message); });
+                        });
+                        c.appendChild(pick);
+                    }
+                    rl.appendChild(c);
+                });
+                body.appendChild(rl);
+            }).catch(function (x) {
+                body.innerHTML = '';
+                body.appendChild(el('div', 'har-msg', 'Could not load: ' + x.message));
+            });
+        }
+        box.addEventListener('toggle', function () { if (box.open && !loaded) load(); });
+        if (startOpen) {
+            box.open = true;
+            if (!loaded) load();
+            setTimeout(function () { try { box.scrollIntoView({ block: 'start' }); } catch (x) { /* old browsers */ } focusEl(box.querySelector('summary')); }, 50);
+        }
+    }
+
+    function downloadActions(d, view) {
+        var acts = el('div', 'har-rq-acts har-dl-acts');
+        function act(label, action, confirmText) {
+            var b = el('button', 'har-btn', label);
+            b.type = 'button';
+            b.onclick = function () {
+                if (confirmText && !window.confirm(confirmText)) return;
+                b.disabled = true;
+                request('POST', 'HolyArrsRequests/Admin/Download/' + d.id + '/' + action).then(function () {
+                    toast(label + ': ' + (d.title || 'download') + '.');
+                    loadView(view, true);
+                }).catch(function (x) { b.disabled = false; toast(x.message); });
+            };
+            acts.appendChild(b);
+        }
+        if (d.phase === 'paused') act('Resume', 'resume');
+        else act('Pause', 'pause');
+        act('Find another', 'replace', 'Remove this download and look for a different release of ' + (d.title || 'this title') + '?');
+        act('Remove', 'remove', 'Remove this download and its partial files? HolyArrs won\'t look for another release.');
+        return acts;
+    }
+
+    /* ---------- people on Jellyfin's own person pages ---------- */
+
+    var PERSON_ID = 'holyarrs-person-section';
+
+    function placePersonRows(page, id, it) {
+        var host = page.querySelector('.detailPageContent') || page;
+        var existing = host.querySelector('#' + PERSON_ID);
+        if (existing && existing.dataset.key === id) return;
+        if (state.personFor === id) return;
+        if (existing) existing.remove();
+        state.personFor = id;
+        cached('person:' + it.tmdb, 600000, function () {
+            return request('GET', 'HolyArrsRequests/Person?tmdbId=' + encodeURIComponent(it.tmdb));
+        }).then(function (p) {
+            if (detailsId() !== id || host.querySelector('#' + PERSON_ID)) return;
+            var wrap = el('div');
+            wrap.id = PERSON_ID;
+            wrap.dataset.key = id;
+            var movies = (p.movies || []).filter(function (x) { return x.status !== 'available'; });
+            var shows = (p.shows || []).filter(function (x) { return x.status !== 'available'; });
+            if (!movies.length && !shows.length) return;
+            var s1 = rowSection(null, 'Request from HolyArrs', 'Movies and shows with ' + (p.name || it.name) + ' that aren\'t in your library. ' + tapWord() + ' a poster for details.');
+            var all = el('button', 'har-link', 'See everything with ' + (p.name || it.name) + ' →');
+            all.type = 'button';
+            all.onclick = function () { openPerson(it.tmdb, p.name || it.name, all); };
+            s1.appendChild(all);
+            wrap.appendChild(s1);
+            if (movies.length) { var m = rowSection(null, 'Movies'); fillRow(m, movies.slice(0, 30), null); wrap.appendChild(m); }
+            if (shows.length) { var s = rowSection(null, 'Shows'); fillRow(s, shows.slice(0, 30), null); wrap.appendChild(s); }
+            host.appendChild(wrap);
+        }).catch(function () { /* quiet on details pages */ });
     }
 
     /* ---------- settings the server shares ---------- */
@@ -1661,6 +2335,7 @@
         return cached('item:' + id, 600000, function () {
             var c = api();
             return c.getItem(c.getCurrentUserId(), id).then(function (item) {
+                if (item.Type === 'Person') return { type: 'Person', tmdb: (item.ProviderIds || {}).Tmdb, name: item.Name };
                 if (item.Type === 'Movie' || item.Type === 'Series') return { kind: item.Type === 'Movie' ? 'movie' : 'show', tmdb: (item.ProviderIds || {}).Tmdb, progressId: item.Id, type: item.Type, name: item.Name, year: item.ProductionYear };
                 if (!item.SeriesId || (item.Type !== 'Season' && item.Type !== 'Episode')) return null;
                 var what = item.Type === 'Season' ? item.Name
@@ -1682,8 +2357,9 @@
         if (!anchor || !anchor.parentNode) return;
         itemInfo(id).then(function (it) {
             if (detailsId() !== id) return;
+            if (it && it.type === 'Person') { if (it.tmdb) placePersonRows(page, id, it); return; }
             placeDetailButtons(page, id, it);
-            var link = it && it.tmdb && info.holyArrsWebUrl ? info.holyArrsWebUrl + '/title/' + it.kind + '/' + encodeURIComponent(it.tmdb) : null;
+            var link = it && it.tmdb && it.kind && info.holyArrsWebUrl ? info.holyArrsWebUrl + '/title/' + it.kind + '/' + encodeURIComponent(it.tmdb) : null;
             var p = it && info.posterProgress ? prog.map[(it.progressId || '').replace(/-/g, '')] : null;
             var key = id + '|' + (link || '') + '|' + (p ? progText(p) + pct(p.progress) : '');
             var box = page.querySelector('.har-dmeta');
@@ -1755,6 +2431,16 @@
             }).catch(function (e) {
                 if (my === state.seq) fillRow(sec, null, e.message);
             });
+            cached('pp:' + query.toLowerCase(), 300000, function () {
+                return request('GET', 'HolyArrsRequests/People?query=' + encodeURIComponent(query));
+            }).then(function (d) {
+                if (my !== state.seq || !d.people || !d.people.length) return;
+                var ps = rowSection(null, 'People', tapWord() + ' someone to see all their movies and shows.');
+                var row = el('div', 'har-row focuscontainer-x');
+                d.people.forEach(function (p) { row.appendChild(personCard(p)); });
+                ps.appendChild(row);
+                root.appendChild(ps);
+            }).catch(function () { /* optional row */ });
             return;
         }
         var rows = [
@@ -1763,7 +2449,15 @@
             ['Popular shows', 'row=popular&kind=show'],
             ['Coming soon', 'row=upcoming&kind=movie']
         ];
+        var genres = rowSection(null, 'Browse by genre');
+        cached('genres', 3600000, function () { return request('GET', 'HolyArrsRequests/Genres'); }).then(function (d) {
+            if (my !== state.seq || !d.genres || !d.genres.length) { genres.remove(); return; }
+            var gc = el('div', 'har-chips');
+            d.genres.forEach(function (g) { var c = chipButton(g.name, false, function () { openGenre(g.name, c); }); gc.appendChild(c); });
+            genres.appendChild(gc);
+        }).catch(function () { genres.remove(); });
         rows.forEach(function (r, i) {
+            if (i === 1) root.appendChild(genres);
             var sec = rowSection(null, r[0], i === 0 ? 'Discover from HolyArrs. ' + tapWord() + ' a poster for details and seasons.' : null);
             sec.appendChild(el('div', 'har-msg', 'Loading…'));
             root.appendChild(sec);
@@ -1842,5 +2536,5 @@
 
     setInterval(tick, 400);
     setInterval(function () { if (api() && api().accessToken && api().accessToken()) { tickViews(); tickProgress(); tickNotices(); } }, 1000);
-    window.addEventListener('hashchange', function () { closeModal(true); tick(); });
+    window.addEventListener('hashchange', function () { closeModal(true); state.personFor = null; tick(); });
 })();

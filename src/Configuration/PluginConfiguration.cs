@@ -31,6 +31,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Users with their own rules. Admins always may request, without approval or limits.</summary>
     public UserRule[] UserRules { get; set; } = System.Array.Empty<UserRule>();
 
+    /// <summary>Country for streaming services (two letters). Blank: Jellyfin's metadata country.</summary>
+    public string StreamingRegion { get; set; } = string.Empty;
+
     /// <summary>Show the Calendar tab.</summary>
     public bool ShowCalendar { get; set; } = true;
 

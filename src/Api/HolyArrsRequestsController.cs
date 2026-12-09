@@ -99,12 +99,32 @@ public partial class HolyArrsRequestsController : ControllerBase
             return StatusCode(503, new { error });
         }
 
-        if (!DiscoverRows.Contains(row ?? string.Empty) || (kind is not null && kind != "movie" && kind != "show"))
+        if ((!DiscoverRows.Contains(row ?? string.Empty) && row != "genre" && row != "services") || (kind is not null && kind != "movie" && kind != "show"))
         {
             return BadRequest(new { error = "Bad request." });
         }
 
         var path = "/api/v1/discover?row=" + row + (kind is null ? string.Empty : "&kind=" + kind);
+        if (row == "genre")
+        {
+            var g = Request.Query["g"].ToString();
+            if (string.IsNullOrWhiteSpace(g) || g.Length > 60)
+            {
+                return BadRequest(new { error = "Bad request." });
+            }
+
+            path += "&g=" + Uri.EscapeDataString(g);
+        }
+        else if (row == "services")
+        {
+            var sv = Request.Query["services"].ToString();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(sv, "^[0-9]{1,8}(\\|[0-9]{1,8}){0,9}$"))
+            {
+                return BadRequest(new { error = "Bad request." });
+            }
+
+            path += "&services=" + Uri.EscapeDataString(sv) + "&region=" + Region();
+        }
         var data = await GetJson(path).ConfigureAwait(false);
         if (data is null)
         {
@@ -827,6 +847,13 @@ public partial class HolyArrsRequestsController : ControllerBase
 
         [JsonPropertyName("jellyfinId")]
         public string? JellyfinId { get; set; }
+
+        /// <summary>A line under the title, such as the character someone plays.</summary>
+        [JsonPropertyName("sub")]
+        public string? Sub { get; set; }
+
+        [JsonPropertyName("pop")]
+        public double? Pop { get; set; }
     }
 
     public class AskBody

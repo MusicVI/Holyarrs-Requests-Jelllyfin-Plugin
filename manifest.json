@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "1.8.0.0",
+        "changelog": "Title pages for movies and shows: backdrop, description, cast, trailer, where to watch, IMDb and TMDB links, more from the director, more like this. People pages with every movie and show someone is in, filterable, also added to Jellyfin's own person pages. Browse by genre and streaming service. People in search. Admin tools: search now, why nothing was found, pick a release, keep seasons up to date, and pause, resume, remove or replace downloads.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases/download/v1.8.0.0/holyarrs-requests_1.8.0.0.zip",
+        "checksum": "ed2751488c5b576396fbbb6173d386f1",
+        "timestamp": "2026-12-09T10:17:14Z"
+      },
+      {
         "version": "1.7.0.0",
         "changelog": "Request rules per Jellyfin user, like Seerr permissions: who may request, who needs an admin's approval (requests wait in Jellyfin until approved), who may request 4K, and weekly movie and show limits. Set defaults and per-person rules on the plugin settings page.",
         "targetAbi": "12.0.0.0",

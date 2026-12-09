@@ -12,10 +12,14 @@ The plugin adds to the Jellyfin web app:
   - **Quality:** Standard or 4K, the request qualities set up in HolyArrs.
   - **Advanced (admins only):** choose the HolyArrs **library folder** and **quality profile** (Pick rules), as Seerr's advanced request options do.
 - **Open:** titles already in your library open their Jellyfin page.
+- **Request more seasons:** on a show's Jellyfin page, a button appears when seasons are missing. It opens the season picker.
+- **Report a problem:** a flag button on movie, show, season and episode pages. Pick what's wrong (picture, sound, subtitles, won't play, something else) and add details if you like. The report goes to HolyArrs's Problem reports, noting who sent it from Jellyfin. The button only appears on titles HolyArrs manages.
+- **Notices:** a message pops up in Jellyfin when your request is approved, turned down or ready to watch, or when a problem you reported is fixed. If you weren't using Jellyfin when it happened, you see it next time. Select a "ready" notice to open the title.
 - **Requests tab:** a **Requests** tab on the Home page, next to Home and Favorites:
   - **Downloading now:** live progress, speed and time left for each download in HolyArrs. It refreshes every 5 seconds while something downloads. Stalled and failed downloads say why.
   - **Finished in the last 2 days:** completed and failed downloads.
   - **Requests:** every request and where it is: *Waiting for approval*, *Approved · looking for a release*, *Downloading 42%*, *Ready to watch* or *Turned down*. Filter by status, and open a title in Jellyfin or pick more seasons.
+  - **Problem reports:** admins see every report and can mark it fixed, with an optional reply to the person who reported it, or reopen it. Members see the reports they sent.
   - **Members** see what they requested through Jellyfin and can cancel a request that's still waiting. **Admins** can also see everyone's requests, approve or turn down waiting ones, and remove requests.
 - **Calendar tab:** a **Calendar** tab next to Requests, with upcoming episodes and movie release dates (in cinemas, digital, on disc) for everything HolyArrs keeps:
   - Grouped by day, for the next 45 days. *Past 2 weeks* shows what aired recently, with *In library* or *Not here yet*.
@@ -55,7 +59,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 ### By hand
 
-Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.5.0.0/`, and restart Jellyfin.
+Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.6.0.0/`, and restart Jellyfin.
 
 ## Set up
 
@@ -79,14 +83,14 @@ Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requ
 
 Good to know:
 
-- **Requests are made as the owner of the API key.** HolyArrs only lets an outside app act as a member when it has that member's password. In HolyArrs, requests therefore show under the key's owner. The plugin records which Jellyfin user asked in the Jellyfin log and in `requests.json` in the plugin's data folder. If the key's owner may auto-approve, requests are approved right away.
+- **Requests are made as the owner of the API key.** HolyArrs only lets an outside app act as a member when it has that member's password. In HolyArrs, requests therefore show under the key's owner. The plugin records which Jellyfin user asked in the Jellyfin log and in `requests.json` in the plugin's data folder. Problem reports are kept the same way in `reports.json` (and the note in HolyArrs says who sent it). `notices.json` remembers what each person has already been told. If the key's owner may auto-approve, requests are approved right away.
 - **Direct adds (Advanced) skip HolyArrs's Requests page**, the same way Seerr adds straight to Radarr or Sonarr.
 - **Web app only.** The buttons are added to the Jellyfin web app. It works in browsers (desktop, phone, and Jellyfin's TV layout) and in apps that show the server's web app, such as the Android app. The LG webOS and Samsung Tizen apps also show the web app, so they should work, but they haven't been tested. Native apps such as Android TV, Roku, Swiftfin and Infuse don't run web plugins.
 - Library folders whose name contains "not managed" are hidden from the Advanced folder list.
 
 ## API
 
-Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity`, `Cancel`, `Decide` and `Calendar` also accept an admin API key.
+Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity`, `Cancel`, `Decide`, `Calendar`, `Problems`, `Fix` and `Reopen` also accept an admin API key.
 
 | Endpoint | Use |
 |---|---|
@@ -103,6 +107,12 @@ Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity
 | `GET /HolyArrsRequests/Calendar?back=&ahead=` | Episodes and movie release dates, by default from 14 days back to 45 days ahead |
 | `GET /HolyArrsRequests/Progress` | Active downloads by Jellyfin item, for the progress bars |
 | `GET /HolyArrsRequests/Info` | Which extras are on, and (admins only) HolyArrs's browser address |
+| `GET /HolyArrsRequests/CanReport?itemId=` | Whether HolyArrs manages a Jellyfin item, so it can take a report |
+| `POST /HolyArrsRequests/Report` | `{itemId, kind, note?}`: report a problem with a movie, show, season or episode |
+| `GET /HolyArrsRequests/Problems` | Problem reports: all for admins, your own for members |
+| `POST /HolyArrsRequests/Problems/{id}/Fix?reply=` | Admins: mark a report fixed |
+| `POST /HolyArrsRequests/Problems/{id}/Reopen` | Admins: open a report again |
+| `GET /HolyArrsRequests/Notices` | What changed for you since you last looked (requests and reports) |
 
 ## Build
 

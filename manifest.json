@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "1.6.0.0",
+        "changelog": "Report a problem from movie, show, season and episode pages (goes to HolyArrs Problem reports). Request more seasons from a show page. Notices in Jellyfin when a request is approved, turned down or ready, or a report is fixed. Problem reports in the Requests tab, with Mark fixed and Reopen for admins.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases/download/v1.6.0.0/holyarrs-requests_1.6.0.0.zip",
+        "checksum": "15157c6c1689867dcf9294ce6e450e29",
+        "timestamp": "2026-12-09T00:07:37Z"
+      },
+      {
         "version": "1.5.0.0",
         "changelog": "Calendar tab with upcoming episodes and movie release dates from HolyArrs. Download progress on Jellyfin posters and title pages. Admins get a \"Manage in HolyArrs\" link on movie and show pages. Replaces Jellyfin Enhanced's Sonarr and Radarr calendar, links and poster progress.",
         "targetAbi": "12.0.0.0",

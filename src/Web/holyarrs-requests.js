@@ -197,6 +197,14 @@
         '.har-hlink:hover{text-decoration:underline;}',
         '.har-hlink:focus{outline:none;}',
         '.har-hlink:focus-visible,.layout-tv .har-hlink:focus{box-shadow:0 0 0 .15em #fff;}',
+        /* Report a problem */
+        '.har-report{display:block;width:32em;}',
+        '.har-report h3{font-size:1.35em;font-weight:700;margin:0 2em .2em 0;}',
+        '.har-text{display:block;width:100%;box-sizing:border-box;min-height:5.5em;resize:vertical;background:#22262f;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:.5em;padding:.6em .7em;font:inherit;font-size:.9em;margin:.3em 0 1em;}',
+        '.har-text:focus{outline:none;border-color:' + BLUE + ';box-shadow:0 0 0 .12em ' + BLUE + ';}',
+        '.har-pb-note{font-size:.8em;opacity:.75;margin-top:.35em;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}',
+        '.har-pb-reply{font-size:.78em;opacity:.65;margin-top:.3em;font-style:italic;}',
+        '@media (max-width:600px){.har-report{width:100%;}}',
         '@media (prefers-reduced-motion:reduce){.har-bar-fill{transition:none;}}',
         '@media (prefers-reduced-motion:reduce){.har-poster,.har-btn,.har-overlay,.har-modal{transition:none;animation:none;}.har-poster:hover,.har-poster:focus-visible,.layout-tv .har-poster:focus,.layout-tv .har-btn:focus{transform:none;}}'
     ].join('');
@@ -267,14 +275,17 @@
         return e;
     }
 
-    function toast(text) {
-        try {
-            if (window.require) { window.require(['toast'], function (t) { t(text); }); return; }
-        } catch (e) { /* fall through */ }
-        var t = el('div', null, text);
-        t.style.cssText = 'position:fixed;left:50%;bottom:2em;transform:translateX(-50%);background:rgba(20,20,20,.92);color:#fff;padding:.8em 1.2em;border-radius:.6em;z-index:99999;font-size:.95em;box-shadow:0 .4em 1.2em rgba(0,0,0,.4);';
+    // Jellyfin 12 has no AMD "toast" module any more, so draw our own (announced to screen readers).
+    function toast(text, onClick, ms) {
+        var old = document.querySelector('.har-toast');
+        if (old) old.remove();
+        var t = el(onClick ? 'button' : 'div', 'har-toast', text);
+        t.setAttribute('role', 'status');
+        t.setAttribute('aria-live', 'polite');
+        t.style.cssText = 'position:fixed;left:50%;bottom:2em;transform:translateX(-50%);max-width:90vw;box-sizing:border-box;background:rgba(20,20,20,.94);color:#fff;border:0;padding:.85em 1.3em;border-radius:.6em;z-index:99999;font:inherit;font-size:.95em;text-align:left;box-shadow:0 .4em 1.2em rgba(0,0,0,.45);' + (onClick ? 'cursor:pointer;' : '');
+        if (onClick) { t.type = 'button'; t.onclick = function () { t.remove(); onClick(); }; }
         document.body.appendChild(t);
-        setTimeout(function () { t.remove(); }, 3500);
+        setTimeout(function () { t.remove(); }, ms || 3500);
     }
 
     function openInJellyfin(id) {
@@ -1011,6 +1022,11 @@
             root.appendChild(det);
         }
 
+        // Problems: first while something is open, else after the requests.
+        var pb = problemsSection(view);
+        var pbFirst = pb && view.problems.open > 0;
+        if (pbFirst) root.appendChild(pb);
+
         // Requests
         var s2 = el('section', 'har-act-sec');
         s2.appendChild(el('h3', null, d.scope === 'all' ? 'All requests' : 'My requests'));
@@ -1036,13 +1052,17 @@
                 : 'You haven\'t requested anything yet. Search for a movie or show and choose "Request".'));
         }
         root.appendChild(s2);
+        if (pb && !pbFirst) root.appendChild(pb);
     }
 
     function loadView(view, now) {
         if (view.loading) return;
         view.loading = true;
         view.lastLoad = Date.now();
+        var problems = request('GET', 'HolyArrsRequests/Problems').catch(function () { return null; });
         request('GET', 'HolyArrsRequests/Activity' + (view.scope ? '?scope=' + view.scope : '')).then(function (d) {
+            return problems.then(function (p) { view.problems = p; return d; });
+        }).then(function (d) {
             view.loading = false;
             view.error = null;
             view.data = d;
@@ -1161,6 +1181,245 @@
         window.addEventListener('keydown', onKey, true);
         mount(pg);
         focusEl(x);
+    }
+
+    /* ---------- report a problem ---------- */
+
+    var REPORT_KINDS = [['picture', 'Picture'], ['sound', 'Sound'], ['subtitles', 'Subtitles'], ['wont_play', 'Won\'t play'], ['other', 'Something else']];
+
+    function openReportModal(target, opener) {
+        closeModal(true);
+        addStyle();
+        modalOpener = opener || document.activeElement;
+        var ov = el('div', 'har-overlay');
+        var m = el('div', 'har-modal har-report focuscontainer');
+        m.setAttribute('role', 'dialog');
+        m.setAttribute('aria-modal', 'true');
+        m.setAttribute('aria-label', 'Report a problem');
+        ov.appendChild(m);
+        ov.addEventListener('click', function (e) { if (e.target === ov) closeModal(); });
+        var x = el('button', 'har-close', '✕');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Close');
+        x.addEventListener('click', function () { closeModal(); });
+        m.appendChild(x);
+        m.appendChild(el('h3', null, 'Report a problem'));
+        m.appendChild(el('div', 'har-mmeta', [target.name, target.what].filter(Boolean).join(' · ')));
+
+        m.appendChild(el('div', 'har-flabel', 'What\'s wrong?'));
+        var kinds = el('div', 'har-chips');
+        kinds.setAttribute('role', 'radiogroup');
+        var chosen = null;
+        var send;
+        REPORT_KINDS.forEach(function (k) {
+            var c = el('button', 'har-chip', k[1]);
+            c.type = 'button';
+            c.setAttribute('role', 'radio');
+            c.setAttribute('aria-checked', 'false');
+            c.onclick = function () {
+                chosen = k[0];
+                [].forEach.call(kinds.children, function (o) { o.classList.remove('har-on'); o.setAttribute('aria-checked', 'false'); });
+                c.classList.add('har-on');
+                c.setAttribute('aria-checked', 'true');
+                send.disabled = false;
+            };
+            kinds.appendChild(c);
+        });
+        m.appendChild(kinds);
+
+        var lbl = el('label', 'har-flabel', 'Details (optional)');
+        lbl.setAttribute('for', 'har-report-note');
+        lbl.style.display = 'block';
+        lbl.style.marginTop = '.8em';
+        m.appendChild(lbl);
+        var note = el('textarea', 'har-text');
+        note.id = 'har-report-note';
+        note.maxLength = 400;
+        note.placeholder = target.what ? 'For example: the sound is out of sync from 12:30' : 'For example: the picture freezes after 20 minutes';
+        m.appendChild(note);
+
+        var actions = el('div', 'har-actions');
+        send = el('button', 'har-btn har-go', 'Send report');
+        send.type = 'button';
+        send.disabled = true;
+        send.onclick = function () {
+            if (!chosen) return;
+            send.disabled = true;
+            send.textContent = 'Sending…';
+            request('POST', 'HolyArrsRequests/Report', { itemId: target.itemId, kind: chosen, note: note.value }).then(function () {
+                closeModal();
+                toast('Thanks. Your report was sent to HolyArrs; you\'ll get a notice here when it\'s fixed.');
+            }).catch(function (e) {
+                send.disabled = false;
+                send.textContent = 'Send report';
+                toast(e.message);
+            });
+        };
+        actions.appendChild(send);
+        var cancel = el('button', 'har-btn', 'Cancel');
+        cancel.type = 'button';
+        cancel.onclick = function () { closeModal(); };
+        actions.appendChild(cancel);
+        m.appendChild(actions);
+
+        document.body.appendChild(ov);
+        modalEl = ov;
+        savedOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+        window.addEventListener('keydown', onKey, true);
+        focusEl(kinds.firstChild);
+    }
+
+    /* ---------- title-page buttons: Report a problem, Request more seasons ---------- */
+
+    function detailButton(cls, icon, label, fn) {
+        var b = el('button', 'button-flat detailButton emby-button har-dbtn ' + cls);
+        b.type = 'button';
+        b.title = label;
+        b.setAttribute('aria-label', label);
+        var c = el('div', 'detailButton-content');
+        var s = el('span', 'material-icons detailButton-icon ' + icon);
+        s.setAttribute('aria-hidden', 'true');
+        c.appendChild(s);
+        b.appendChild(c);
+        b.onclick = function () { fn(b); };
+        return b;
+    }
+
+    // How many seasons of a show could still be requested.
+    function missingSeasons(tmdb) {
+        return cached('show:' + tmdb, 120000, function () {
+            return request('GET', 'HolyArrsRequests/Show?tmdbId=' + encodeURIComponent(tmdb));
+        }).then(function (d) {
+            return (d.seasons || []).filter(function (s) { return s.number > 0 && (s.state === 'none' || s.state === 'partial'); }).length;
+        });
+    }
+
+    function placeDetailButtons(page, id, it) {
+        var row = page.querySelector('.mainDetailButtons');
+        if (!row) return;
+        [].forEach.call(row.querySelectorAll('.har-dbtn'), function (b) { if (b.getAttribute('data-for') !== id) b.remove(); });
+        if (!it) return;
+        if (!row.querySelector('.har-report-btn') && state.reportFor !== id) {
+            state.reportFor = id;
+            cached('canreport:' + id, 600000, function () { return request('GET', 'HolyArrsRequests/CanReport?itemId=' + id); }).then(function (r) {
+                state.reportFor = null;
+                if (!r.ok || detailsId() !== id || row.querySelector('.har-report-btn')) return;
+                var rb = detailButton('har-report-btn', 'flag', 'Report a problem', function (b) {
+                    openReportModal({ itemId: id, name: it.name, what: it.what }, b);
+                });
+                rb.setAttribute('data-for', id);
+                row.appendChild(rb);
+            }).catch(function () { state.reportFor = null; });
+        }
+        if (it.type === 'Series' && it.tmdb && info.canRequest && !row.querySelector('.har-more-btn') && state.moreFor !== id) {
+            state.moreFor = id;
+            missingSeasons(it.tmdb).then(function (n) {
+                state.moreFor = null;
+                if (!n || detailsId() !== id || row.querySelector('.har-more-btn')) return;
+                var mb = detailButton('har-more-btn', 'playlist_add', 'Request more seasons (' + n + ' missing)', function (b) {
+                    openModal({ kind: 'show', tmdbId: it.tmdb, name: it.name, year: it.year, poster: jellyfinPoster(id), status: 'available' },
+                        function () { forgetCaches(); state.moreFor = null; var x = row.querySelector('.har-more-btn'); if (x) x.remove(); }, b);
+                });
+                mb.setAttribute('data-for', id);
+                var report = row.querySelector('.har-report-btn');
+                row.insertBefore(mb, report || null);
+            }).catch(function () { state.moreFor = null; });
+        }
+    }
+
+    /* ---------- notices: requests approved, turned down, ready; reports fixed ---------- */
+
+    var notices = { at: 0, loading: false, queue: [] };
+
+    function tickNotices() {
+        if (notices.loading || Date.now() - startedAt < 8000 || Date.now() - notices.at < 60000 || document.hidden) return;
+        notices.loading = true;
+        request('GET', 'HolyArrsRequests/Notices').then(function (d) {
+            notices.loading = false;
+            notices.at = Date.now();
+            (d.notices || []).forEach(function (n) { notices.queue.push(n); });
+            showNextNotice();
+        }).catch(function () { notices.loading = false; notices.at = Date.now(); });
+    }
+
+    function showNextNotice() {
+        if (notices.showing || !notices.queue.length) return;
+        notices.showing = true;
+        var n = notices.queue.shift();
+        toast(n.text, n.jellyfinId ? function () { openInJellyfin(n.jellyfinId); } : null, 6000);
+        // Something changed: the Requests tab shows it on its next refresh.
+        views.forEach(function (v) { v.lastLoad = 0; });
+        setTimeout(function () { notices.showing = false; showNextNotice(); }, 6500);
+    }
+
+    /* ---------- Problems in the Requests tab ---------- */
+
+    function problemCard(r, view) {
+        var c = el('div', 'har-rq');
+        var main = el('button', 'har-rq-main');
+        main.type = 'button';
+        main.appendChild(thumb(r.jellyfinId ? jellyfinPoster(r.jellyfinId) : null, r.name));
+        var b = el('div', 'har-rq-body');
+        b.appendChild(el('div', 'har-rq-title', nameYear(r.name, r.year)));
+        b.appendChild(el('div', 'har-rq-meta', [r.what, r.kindLabel].filter(Boolean).join(' · ')));
+        b.appendChild(el('span', 'har-pill ' + (r.state === 'fixed' ? 'har-st-ok' : 'har-st-wait'), r.state === 'fixed' ? 'Fixed' : 'Open'));
+        if (r.note) b.appendChild(el('div', 'har-pb-note', r.note));
+        if (r.reply) b.appendChild(el('div', 'har-pb-reply', 'Reply: ' + r.reply));
+        var who = [];
+        if (r.at) who.push('Reported ' + ago(r.at));
+        if (r.canFix && r.reportedBy) who.push('by ' + r.reportedBy);
+        b.appendChild(el('div', 'har-rq-who', who.join(' ')));
+        main.appendChild(b);
+        main.setAttribute('aria-label', (r.name || '') + ', ' + (r.kindLabel || '') + ', ' + (r.state === 'fixed' ? 'fixed' : 'open'));
+        main.onclick = function () { if (r.jellyfinId) openInJellyfin(r.jellyfinId); };
+        c.appendChild(main);
+        if (r.canFix) {
+            var acts = el('div', 'har-rq-acts');
+            var a = el('button', 'har-btn ' + (r.state === 'fixed' ? '' : 'har-go'), r.state === 'fixed' ? 'Reopen' : 'Mark fixed');
+            a.type = 'button';
+            a.onclick = function () {
+                var path;
+                if (r.state === 'fixed') path = 'HolyArrsRequests/Problems/' + r.id + '/Reopen';
+                else {
+                    // TVs have no comfortable keyboard: skip the reply there.
+                    var reply = isTv() ? '' : window.prompt('Mark fixed. Optional reply to ' + (r.reportedBy || 'the person who reported it') + ':', '');
+                    if (reply === null) return;
+                    path = 'HolyArrsRequests/Problems/' + r.id + '/Fix' + (reply ? '?reply=' + encodeURIComponent(reply) : '');
+                }
+                a.disabled = true;
+                request('POST', path).then(function () { toast(r.state === 'fixed' ? 'Reopened.' : 'Marked fixed.'); loadView(view, true); })
+                    .catch(function (e) { a.disabled = false; toast(e.message); });
+            };
+            acts.appendChild(a);
+            c.appendChild(acts);
+        }
+        return c;
+    }
+
+    function problemsSection(view) {
+        var p = view.problems;
+        if (!p || !p.reports || !p.reports.length) return null;
+        var sec = el('section', 'har-act-sec');
+        var open = p.reports.filter(function (r) { return r.state !== 'fixed'; });
+        var fixed = p.reports.filter(function (r) { return r.state === 'fixed'; });
+        sec.appendChild(el('h3', null, (p.isAdmin ? 'Problem reports' : 'My problem reports') + (open.length ? ' (' + open.length + ' open)' : '')));
+        if (open.length) {
+            var g = el('div', 'har-rq-grid');
+            open.forEach(function (r) { g.appendChild(problemCard(r, view)); });
+            sec.appendChild(g);
+        }
+        if (fixed.length) {
+            var det = el('details', 'har-recent');
+            if (view.fixedOpen) det.open = true;
+            det.addEventListener('toggle', function () { view.fixedOpen = det.open; });
+            det.appendChild(el('summary', null, 'Fixed (' + fixed.length + ')'));
+            var g2 = el('div', 'har-rq-grid');
+            fixed.forEach(function (r) { g2.appendChild(problemCard(r, view)); });
+            det.appendChild(g2);
+            sec.appendChild(det);
+        }
+        return sec;
     }
 
     /* ---------- settings the server shares ---------- */
@@ -1391,10 +1650,12 @@
         return cached('item:' + id, 600000, function () {
             var c = api();
             return c.getItem(c.getCurrentUserId(), id).then(function (item) {
-                if (item.Type === 'Movie' || item.Type === 'Series') return { kind: item.Type === 'Movie' ? 'movie' : 'show', tmdb: (item.ProviderIds || {}).Tmdb, progressId: item.Id };
-                if (!item.SeriesId) return null;
+                if (item.Type === 'Movie' || item.Type === 'Series') return { kind: item.Type === 'Movie' ? 'movie' : 'show', tmdb: (item.ProviderIds || {}).Tmdb, progressId: item.Id, type: item.Type, name: item.Name, year: item.ProductionYear };
+                if (!item.SeriesId || (item.Type !== 'Season' && item.Type !== 'Episode')) return null;
+                var what = item.Type === 'Season' ? item.Name
+                    : 'S' + (item.ParentIndexNumber == null ? '?' : item.ParentIndexNumber) + ' · E' + (item.IndexNumber == null ? '?' : item.IndexNumber) + (item.Name ? ' · ' + item.Name : '');
                 return c.getItem(c.getCurrentUserId(), item.SeriesId).then(function (s) {
-                    return { kind: 'show', tmdb: (s.ProviderIds || {}).Tmdb, progressId: s.Id };
+                    return { kind: 'show', tmdb: (s.ProviderIds || {}).Tmdb, progressId: s.Id, type: item.Type, name: s.Name, year: s.ProductionYear, what: what };
                 });
             });
         });
@@ -1410,6 +1671,7 @@
         if (!anchor || !anchor.parentNode) return;
         itemInfo(id).then(function (it) {
             if (detailsId() !== id) return;
+            placeDetailButtons(page, id, it);
             var link = it && it.tmdb && info.holyArrsWebUrl ? info.holyArrsWebUrl + '/title/' + it.kind + '/' + encodeURIComponent(it.tmdb) : null;
             var p = it && info.posterProgress ? prog.map[(it.progressId || '').replace(/-/g, '')] : null;
             var key = id + '|' + (link || '') + '|' + (p ? progText(p) + pct(p.progress) : '');
@@ -1568,6 +1830,6 @@
     }
 
     setInterval(tick, 400);
-    setInterval(function () { if (api() && api().accessToken && api().accessToken()) { tickViews(); tickProgress(); } }, 1000);
+    setInterval(function () { if (api() && api().accessToken && api().accessToken()) { tickViews(); tickProgress(); tickNotices(); } }, 1000);
     window.addEventListener('hashchange', function () { closeModal(true); tick(); });
 })();

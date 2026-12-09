@@ -24,6 +24,7 @@ public partial class HolyArrsRequestsController
         {
             isAdmin,
             calendar = cfg.ShowCalendar,
+            canRequest = cfg.AllowAllUsers || isAdmin,
             posterProgress = cfg.ShowPosterProgress,
             // Only admins get a link into HolyArrs; members can't sign in there anyway.
             holyArrsWebUrl = isAdmin && cfg.ShowAdminLink && !string.IsNullOrWhiteSpace(web) ? web.TrimEnd('/') : null

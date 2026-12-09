@@ -26,6 +26,7 @@ public partial class HolyArrsRequestsController
             isAdmin,
             calendar = cfg.ShowCalendar,
             homeRows = cfg.ShowHomeRows,
+            scores = ScoresEnabled,
             canRequest = rules.CanRequest,
             needsApproval = !rules.AutoApprove,
             waitingForAdmin = isAdmin ? await WaitingCount().ConfigureAwait(false) : 0,

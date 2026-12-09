@@ -86,6 +86,10 @@
                     <div id="harNotifyResult" class="fieldDescription"></div>
                 </div>
                 <h3 class="sectionTitle">Extras</h3>
+                <div class="inputContainer">
+                    <input is="emby-input" type="password" id="MdbListApiKey" label="MDBList API key (optional)" autocomplete="off" />
+                    <div class="fieldDescription">Shows IMDb, Rotten Tomatoes, Metacritic, Letterboxd and Trakt scores on title pages and posters. Get a free key at mdblist.com (Preferences, API). Scores are saved for a week, so the free daily allowance is plenty.</div>
+                </div>
                 <div class="checkboxContainer">
                     <label>
                         <input is="emby-checkbox" type="checkbox" id="ShowHomeRows" />
@@ -175,7 +179,7 @@
                     page.querySelector('#HolyArrsWebUrl').value = config.HolyArrsWebUrl || '';
                     page.querySelector('#StreamingRegion').value = config.StreamingRegion || '';
                     ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K', 'NotifyMembers', 'NotifyAdmins', 'ShowHomeRows'].forEach(function (k) { page.querySelector('#' + k).checked = config[k] !== false; });
-                    ['NotifyDiscordUrl', 'NotifyNtfyUrl', 'NotifyNtfyToken', 'NotifyWebhookUrl'].forEach(function (k) { page.querySelector('#' + k).value = config[k] || ''; });
+                    ['NotifyDiscordUrl', 'NotifyNtfyUrl', 'NotifyNtfyToken', 'NotifyWebhookUrl', 'MdbListApiKey'].forEach(function (k) { page.querySelector('#' + k).value = config[k] || ''; });
                     page.querySelector('#DefaultMovieLimit').value = num(config.DefaultMovieLimit);
                     page.querySelector('#DefaultShowLimit').value = num(config.DefaultShowLimit);
                     return ApiClient.getUsers().then(function (users) { renderUsers(config, users || []); loadedUsers = true; });
@@ -191,7 +195,7 @@
                     config.HolyArrsWebUrl = page.querySelector('#HolyArrsWebUrl').value.trim();
                     config.StreamingRegion = page.querySelector('#StreamingRegion').value.trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
                     ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K', 'NotifyMembers', 'NotifyAdmins', 'ShowHomeRows'].forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
-                    ['NotifyDiscordUrl', 'NotifyNtfyUrl', 'NotifyNtfyToken', 'NotifyWebhookUrl'].forEach(function (k) { config[k] = page.querySelector('#' + k).value.trim(); });
+                    ['NotifyDiscordUrl', 'NotifyNtfyUrl', 'NotifyNtfyToken', 'NotifyWebhookUrl', 'MdbListApiKey'].forEach(function (k) { config[k] = page.querySelector('#' + k).value.trim(); });
                     config.DefaultMovieLimit = num(page.querySelector('#DefaultMovieLimit').value);
                     config.DefaultShowLimit = num(page.querySelector('#DefaultShowLimit').value);
                     if (loadedUsers) config.UserRules = readUsers();

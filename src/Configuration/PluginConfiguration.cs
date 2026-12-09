@@ -52,6 +52,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Notify admins: requests waiting for approval and new problem reports.</summary>
     public bool NotifyAdmins { get; set; } = true;
 
+    /// <summary>MDBList API key, for IMDb, Rotten Tomatoes, Metacritic, Letterboxd and Trakt scores (optional).</summary>
+    public string MdbListApiKey { get; set; } = string.Empty;
+
     /// <summary>Show "Coming to your library" and "Your watchlist" rows on Jellyfin's home page.</summary>
     public bool ShowHomeRows { get; set; } = true;
 

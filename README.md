@@ -11,6 +11,7 @@ The plugin adds to the Jellyfin web app:
   - **Season picker** for shows. Every season is marked *In library*, *Partly here* or *Requested*. Use *Select all missing*, or *Only new episodes from now on*.
   - **Quality:** Standard or 4K, the request qualities set up in HolyArrs.
   - **Advanced (admins only):** choose the HolyArrs **library folder** and **quality profile** (Pick rules), as Seerr's advanced request options do.
+- **Scores from IMDb, Rotten Tomatoes, Metacritic, Letterboxd and Trakt** (optional, with a free [MDBList](https://mdblist.com) key): a row of score badges on every title page, each linking to that site, and IMDb and Rotten Tomatoes scores under posters.
 - **Open:** titles already in your library open their Jellyfin page.
 - **People:** tap anyone in the cast, or a director or creator, for everything they're in: movies and shows, newest first, with *In library* or *Requested* on each. Filter by movies or shows, or hide what you already have. Jellyfin's own person pages get a *Request from HolyArrs* row with their movies and shows that aren't in your library. Searching a name also shows matching people.
 - **Collections:** a movie that's part of a series shows every part on its title page, with what you have, and a *Request all missing* button.
@@ -72,7 +73,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 ### By hand
 
-Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.9.0.0/`, and restart Jellyfin.
+Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.10.0.0/`, and restart Jellyfin.
 
 ## Set up
 
@@ -84,6 +85,7 @@ Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requ
    - **Rules for each person**, for anyone who needs different rules. Untick *Use the rules above* under their name.
    - **HolyArrs address in a browser** (optional), for the admins' *Manage in HolyArrs* link. Leave it blank if browsers use the same address as the server.
    - **Streaming country** (optional), for *Where to watch* and browsing by service. Blank uses Jellyfin's metadata country.
+   - **MDBList API key** (optional), for IMDb, Rotten Tomatoes, Metacritic, Letterboxd and Trakt scores. Get a free key at mdblist.com under Preferences → API.
    - **Notifications** (optional): a Discord webhook, an ntfy topic (with `{user}` for one topic per person) and token, or any webhook address. *Save and send a test message* checks them.
    - **Calendar tab**, **home page rows**, **download progress on posters** and the **Manage in HolyArrs link** can each be turned off.
 3. Save, then reload Jellyfin in your browser (Ctrl+Shift+R).
@@ -101,6 +103,7 @@ Good to know:
 
 - **Requests are made as the owner of the API key.** HolyArrs only lets an outside app act as a member when it has that member's password. In HolyArrs, requests therefore show under the key's owner. The plugin records which Jellyfin user asked in the Jellyfin log and in `requests.json` in the plugin's data folder. Problem reports are kept the same way in `reports.json` (and the note in HolyArrs says who sent it). `notices.json` remembers what each person has already been told. Requests waiting for an admin's approval are kept in `held.json` and sent to HolyArrs when approved. Watchlists are in `watchlist.json`, reasons for turned-down requests in `reasons.json`, and `notify-state.json` remembers what notifications were sent.
 - **Studio, network, theme pages and filters use TMDB through Jellyfin's own TMDB connection** (no key to set up). Without it, genre and service pages still work, unfiltered.
+- **Scores are saved in `ratings.json`** and reused for a week per movie or show (never per episode), so MDBList is only asked again after that. A page of posters is one batched lookup, so the free allowance of 1,000 lookups a day is plenty. If fewer than 25 are left, the plugin shows only saved scores until the allowance resets.
 - **Notifications are sent by a scheduled task** (*HolyArrs Requests notifications*, every 2 minutes), so they arrive within a couple of minutes. The first run after setting them up sends nothing old. Give the API key to a HolyArrs user who may auto-approve, so approved requests download straight away.
 - **Direct adds (Advanced) skip HolyArrs's Requests page**, the same way Seerr adds straight to Radarr or Sonarr.
 - **Web app only.** The buttons are added to the Jellyfin web app. It works in browsers (desktop, phone, and Jellyfin's TV layout) and in apps that show the server's web app, such as the Android app. The LG webOS and Samsung Tizen apps also show the web app, so they should work, but they haven't been tested. Native apps such as Android TV, Roku, Swiftfin and Infuse don't run web plugins.
@@ -145,6 +148,7 @@ Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity
 | `POST /HolyArrsRequests/Admin/Download/{id}/pause\|resume\|remove\|replace` | Admins: control a download |
 | `GET /HolyArrsRequests/Browse?kind=&genre=\|company=\|network=\|keyword=\|services=&language=&yearFrom=&yearTo=&minScore=&sort=&page=` | Movies or shows from TMDB, filtered |
 | `GET /HolyArrsRequests/BrowseName?type=company\|network\|keyword&id=` | The name and logo of a studio, network or theme |
+| `GET /HolyArrsRequests/Scores?items=movie:438631,show:1399` | Saved (or freshly looked up) scores for up to 60 titles |
 | `GET /HolyArrsRequests/Watchlist` | My watchlist, with release dates |
 | `POST /HolyArrsRequests/Watchlist` | Add a title (`{kind, tmdbId}`) |
 | `DELETE /HolyArrsRequests/Watchlist?kind=&tmdbId=` | Remove a title |
@@ -164,7 +168,7 @@ Copy `artifacts/build/Jellyfin.Plugin.HolyArrsRequests.dll` into a folder under 
 ## Credits
 
 - [HolyArrs](https://github.com/HolyArrs/HolyArrs) ([holyarrs.com](https://holyarrs.com)) does all the real work. This plugin only uses its public API (`/api/v1/openapi.json`). Questions about HolyArrs itself belong in the [HolyArrs Community](https://community.holyarrs.com).
-- Shows for people pages, and IMDb ids, come from TMDB through Jellyfin's own TMDB connection. Trailers play from YouTube (youtube-nocookie.com).
+- Shows for people pages, and IMDb ids, come from TMDB through Jellyfin's own TMDB connection. Trailers play from YouTube (youtube-nocookie.com). Scores come from [MDBList](https://mdblist.com).
 - [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) by IAmParadox27 makes it possible to add the script to the Jellyfin web app.
 - [Jellyfin](https://jellyfin.org).
 

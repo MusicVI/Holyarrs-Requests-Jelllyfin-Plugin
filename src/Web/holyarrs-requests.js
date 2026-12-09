@@ -104,6 +104,14 @@
         '.har-h1{font-size:2.3em;font-weight:700;line-height:1.15;margin:0 0 .25em;}',
         '.har-hero-logo{display:block;max-width:22em;max-height:7em;width:auto;height:auto;}',
         '.har-facts{opacity:.75;font-size:.95em;margin:.2em 0 .7em;}',
+        '.har-scores{display:flex;flex-wrap:wrap;gap:.45em;margin:-.2em 0 .9em;}',
+        '.har-score{display:inline-flex;align-items:center;gap:.4em;padding:.28em .6em .28em .3em;border-radius:.45em;background:rgba(255,255,255,.09);color:inherit!important;text-decoration:none!important;font-size:.9em;white-space:nowrap;line-height:1.2;}',
+        'a.har-score:hover,a.har-score:focus{background:rgba(255,255,255,.18);}',
+        '.har-score b{font-weight:700;}',
+        '.har-score i{font-style:normal;opacity:.6;font-size:.85em;}',
+        '.har-ss{display:inline-block;min-width:1.6em;text-align:center;font-size:.72em;font-weight:800;padding:.18em .35em;border-radius:.3em;letter-spacing:.02em;}',
+        '.har-ss-imdb{background:#f5c518;color:#000;}.har-ss-rt{background:#fa320a;color:#fff;}.har-ss-rot{background:#0ac855;color:#fff;}.har-ss-mc{color:#fff;}.har-ss-lb{background:#202830;color:#00e054;}.har-ss-trakt{background:#ed1c24;color:#fff;}.har-ss-tmdb{background:#01b4e4;color:#fff;}',
+        '.har-cscore{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-.3em;}',
         '.har-tagline{font-style:italic;opacity:.7;margin:.3em 0 .6em;}',
         '.har-genres{margin:.2em 0 .3em;}',
         '.har-by{font-size:.9em;opacity:.85;margin:-.4em 0 1em;}',
@@ -415,11 +423,21 @@
         c.appendChild(p);
         c.appendChild(el('div', 'har-title', item.name || 'Unknown'));
         c.appendChild(el('div', 'har-meta', (item.kind === 'show' ? 'Show' : 'Movie') + (item.year ? ' · ' + item.year : '')));
-        if (item.sub) { var sb = el('div', 'har-meta har-sub2', item.sub); sb.title = item.sub; c.appendChild(sb); }
+        var sb = null;
+        if (item.sub) { sb = el('div', 'har-meta har-sub2', item.sub); sb.title = item.sub; c.appendChild(sb); }
 
         var btn = el('button', 'har-btn');
         btn.type = 'button';
         c.appendChild(btn);
+        wantScores(item, function (sc) {
+            var t = cardScoreText(sc);
+            if (!t) return;
+            var line = el('div', 'har-meta har-cscore', t);
+            line.title = scoreTitle(sc);
+            // The IMDb / Rotten Tomatoes line takes the place of the TMDB star line, never of a character name.
+            if (sb && /^★/.test(item.sub || '')) c.replaceChild(line, sb);
+            else c.insertBefore(line, btn);
+        });
 
         function refreshCard() {
             btn.className = 'har-btn';
@@ -1687,6 +1705,106 @@
         focusEl(x);
     }
 
+    // Scores from MDBList (IMDb, Rotten Tomatoes, Metacritic, Letterboxd, Trakt). The server saves them for a week;
+    // here they're kept for the session and asked for in batches, one call for a whole page of cards.
+    var scoreStore = {};
+    var scoreQueue = [];
+    var scoreTimer = null;
+    var scoreWaits = 0;
+
+    function wantScores(item, cb) {
+        if (!item || !item.tmdbId || (item.kind !== 'movie' && item.kind !== 'show')) return;
+        if (info && !info.scores) return;
+        var key = item.kind + ':' + item.tmdbId;
+        if (Object.prototype.hasOwnProperty.call(scoreStore, key)) {
+            if (scoreStore[key]) cb(scoreStore[key]);
+            return;
+        }
+        scoreQueue.push({ key: key, cb: cb });
+        if (!scoreTimer) scoreTimer = setTimeout(flushScores, 80);
+    }
+
+    function flushScores() {
+        scoreTimer = null;
+        if (!info) {
+            // Settings not loaded yet: wait a little, then give up quietly.
+            if (++scoreWaits < 20) scoreTimer = setTimeout(flushScores, 300);
+            else scoreQueue = [];
+            return;
+        }
+        var q = scoreQueue;
+        scoreQueue = [];
+        if (!info.scores || !q.length) return;
+        var keys = [];
+        q.forEach(function (x) { if (keys.indexOf(x.key) < 0) keys.push(x.key); });
+        for (var i = 0; i < keys.length; i += 60) {
+            (function (part) {
+                request('GET', 'HolyArrsRequests/Scores?items=' + encodeURIComponent(part.join(','))).then(function (r) {
+                    var got = (r && r.scores) || {};
+                    part.forEach(function (k) { scoreStore[k] = got[k] || null; });
+                }).catch(function () { /* no scores this time */ }).then(function () {
+                    q.forEach(function (x) {
+                        if (part.indexOf(x.key) >= 0 && scoreStore[x.key]) {
+                            try { x.cb(scoreStore[x.key]); } catch (e) { /* card gone */ }
+                        }
+                    });
+                });
+            })(keys.slice(i, i + 60));
+        }
+    }
+
+    function cardScoreText(sc) {
+        if (!sc) return '';
+        var p = [];
+        if (sc.imdb != null) p.push('IMDb ' + sc.imdb.toFixed(1));
+        if (sc.rt != null) p.push((sc.rt >= 60 ? '🍅 ' : '🤢 ') + sc.rt + '%');
+        if (!p.length && sc.metacritic != null) p.push('Metacritic ' + sc.metacritic);
+        if (!p.length && sc.letterboxd != null) p.push('Letterboxd ' + sc.letterboxd.toFixed(1));
+        return p.join(' · ');
+    }
+
+    function scoreTitle(sc) {
+        var p = [];
+        if (sc.imdb != null) p.push('IMDb ' + sc.imdb.toFixed(1) + '/10');
+        if (sc.rt != null) p.push('Rotten Tomatoes critics ' + sc.rt + '%');
+        if (sc.popcorn != null) p.push('audience ' + sc.popcorn + '%');
+        if (sc.metacritic != null) p.push('Metacritic ' + sc.metacritic);
+        if (sc.letterboxd != null) p.push('Letterboxd ' + sc.letterboxd.toFixed(1) + '/5');
+        return p.join(', ');
+    }
+
+    function scoreBadges(d, sc) {
+        var row = el('div', 'har-scores');
+        var tv = isTv();
+        var path = function (u) { return typeof u === 'string' && /^\/[^\s]*$/.test(u) ? u : null; };
+        function add(cls, tag, value, suffix, title, href) {
+            var b = el(href && !tv ? 'a' : 'span', 'har-score');
+            if (href && !tv) { b.href = href; b.target = '_blank'; b.rel = 'noopener noreferrer'; }
+            b.title = title;
+            var t = el('span', 'har-ss ' + cls, tag);
+            b.appendChild(t);
+            b.appendChild(el('b', null, value));
+            if (suffix) b.appendChild(el('i', null, suffix));
+            row.appendChild(b);
+            return t;
+        }
+        if (sc.imdb != null) add('har-ss-imdb', 'IMDb', sc.imdb.toFixed(1), '/10', 'IMDb' + (sc.imdbVotes ? ', ' + sc.imdbVotes.toLocaleString() + ' votes' : ''),
+            sc.imdbId || d.imdbId ? 'https://www.imdb.com/title/' + encodeURIComponent(sc.imdbId || d.imdbId) + '/' : null);
+        var rtLink = path(sc.rtUrl) ? 'https://www.rottentomatoes.com' + sc.rtUrl : null;
+        if (sc.rt != null) add(sc.rt >= 60 ? 'har-ss-rt' : 'har-ss-rot', sc.rt >= 60 ? '🍅' : '🤢', sc.rt + '%', null, 'Rotten Tomatoes critics (Tomatometer)', rtLink);
+        if (sc.popcorn != null) add('har-ss-rt', '🍿', sc.popcorn + '%', null, 'Rotten Tomatoes audience (Popcornmeter)', rtLink);
+        if (sc.metacritic != null) {
+            var mt = add('har-ss-mc', 'MC', String(sc.metacritic), null, 'Metacritic', path(sc.metacriticUrl) ? 'https://www.metacritic.com' + sc.metacriticUrl + '/' : null);
+            mt.style.background = sc.metacritic >= 61 ? '#00ce7a' : sc.metacritic >= 40 ? '#ffbd3f' : '#ff6874';
+            if (sc.metacritic >= 40 && sc.metacritic < 61) mt.style.color = '#000';
+        }
+        if (sc.letterboxd != null) add('har-ss-lb', 'LB', sc.letterboxd.toFixed(1), '/5', 'Letterboxd', path(sc.letterboxdUrl) ? 'https://letterboxd.com' + sc.letterboxdUrl : null);
+        if (sc.trakt != null) add('har-ss-trakt', 'Trakt', sc.trakt + '%', null, 'Trakt', 'https://trakt.tv/search/tmdb/' + encodeURIComponent(d.tmdbId) + '?id_type=' + (d.kind === 'show' ? 'show' : 'movie'));
+        if (d.score) add('har-ss-tmdb', 'TMDB', d.score.toFixed(1), '/10', 'TMDB' + (d.votes ? ', ' + d.votes.toLocaleString() + ' votes' : ''),
+            'https://www.themoviedb.org/' + (d.kind === 'show' ? 'tv' : 'movie') + '/' + encodeURIComponent(d.tmdbId));
+        return row.children.length > 1 ? row : null;
+    }
+
     function linkButton(label, href) {
         var a = el('a', 'har-btn har-lbtn', label);
         a.href = href;
@@ -1800,6 +1918,13 @@
             if (d.score) f.push('★ ' + d.score.toFixed(1));
             if (d.kind === 'show' && d.state) f.push(d.state);
             facts.textContent = f.join(' · ');
+            wantScores(d, function (sc) {
+                var row = scoreBadges(d, sc);
+                if (!row || !facts.parentNode) return;
+                facts.parentNode.insertBefore(row, facts.nextSibling);
+                // The TMDB score moves into the badge row.
+                facts.textContent = f.filter(function (x) { return !/^★ /.test(x); }).join(' · ');
+            });
 
             if (d.genres && d.genres.length) {
                 var gc = el('div', 'har-chips har-genres');

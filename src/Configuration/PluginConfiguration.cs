@@ -34,6 +34,27 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Country for streaming services (two letters). Blank: Jellyfin's metadata country.</summary>
     public string StreamingRegion { get; set; } = string.Empty;
 
+    /// <summary>Discord webhook address for notifications (optional).</summary>
+    public string NotifyDiscordUrl { get; set; } = string.Empty;
+
+    /// <summary>ntfy topic address, e.g. https://ntfy.sh/my-topic. "{user}" in it gives each person their own topic (optional).</summary>
+    public string NotifyNtfyUrl { get; set; } = string.Empty;
+
+    /// <summary>ntfy access token, for protected topics (optional).</summary>
+    public string NotifyNtfyToken { get; set; } = string.Empty;
+
+    /// <summary>Any address that takes a JSON POST for each notification (optional).</summary>
+    public string NotifyWebhookUrl { get; set; } = string.Empty;
+
+    /// <summary>Notify about people's requests: approved, turned down, ready to watch, watchlist titles out.</summary>
+    public bool NotifyMembers { get; set; } = true;
+
+    /// <summary>Notify admins: requests waiting for approval and new problem reports.</summary>
+    public bool NotifyAdmins { get; set; } = true;
+
+    /// <summary>Show "Coming to your library" and "Your watchlist" rows on Jellyfin's home page.</summary>
+    public bool ShowHomeRows { get; set; } = true;
+
     /// <summary>Show the Calendar tab.</summary>
     public bool ShowCalendar { get; set; } = true;
 

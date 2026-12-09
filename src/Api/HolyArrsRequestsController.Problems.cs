@@ -242,7 +242,10 @@ public partial class HolyArrsRequestsController
         var myReports = reports.Where(r => r.Id > 0 && string.Equals(r.User, user.Username, StringComparison.OrdinalIgnoreCase))
             .GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.Last());
         var myHeld = await HeldStates(user).ConfigureAwait(false);
-        if (myAsks.Count == 0 && myReports.Count == 0 && myHeld.Count == 0)
+        var uid = user.Id.ToString("N");
+        var myWatch = (await ReadStore<List<WatchEntry>>(WatchPath).ConfigureAwait(false)).Where(w => w.UserId == uid).ToList();
+        var reasons = await Reasons().ConfigureAwait(false);
+        if (myAsks.Count == 0 && myReports.Count == 0 && myHeld.Count == 0 && myWatch.Count == 0)
         {
             return Ok(new { notices = Array.Empty<object>() });
         }
@@ -267,7 +270,8 @@ public partial class HolyArrsRequestsController
 
                 var state = Str(a["state"]) ?? string.Empty;
                 var kind = Str(a["kind"])!;
-                now["ask:" + k] = (state, Str(a["name"]), Str(a["season_words"]), state == "available" ? FindJellyfinItem(kind, Str(a["tmdb_id"])!, user) : null);
+                now["ask:" + k] = (state, Str(a["name"]), state == "turned_down" ? (reasons.TryGetValue(k, out var why) ? why.Reason : null) : Str(a["season_words"]),
+                    state == "available" ? FindJellyfinItem(kind, Str(a["tmdb_id"])!, user) : null);
             }
         }
 
@@ -285,7 +289,13 @@ public partial class HolyArrsRequestsController
 
         foreach (var (k, v) in myHeld)
         {
-            now[k] = (v.State, v.Name, null, null);
+            now[k] = (v.State, v.Name, v.Reason, null);
+        }
+
+        // Watchlist titles coming out: "watch:<kind>:<tmdb>" (the "jellyfin id" slot carries kind:tmdb to open its page).
+        foreach (var w in myWatch)
+        {
+            now["watch:" + w.Kind + ":" + w.TmdbId] = (IsOut(w) ? "out" : "soon", w.Name, null, w.Kind + ":" + w.TmdbId);
         }
 
         var notices = new List<object>();
@@ -299,12 +309,14 @@ public partial class HolyArrsRequestsController
                 seen.TryGetValue(k, out var before);
                 if (!firstLook && before != v.State)
                 {
-                    var n = k.StartsWith("report:", StringComparison.Ordinal)
+                    var n = k.StartsWith("watch:", StringComparison.Ordinal)
+                        ? (v.State == "out" && before == "soon" ? new { type = "watch_out", text = "Out now: " + v.Name + ". " + "Request it from your watchlist.", jellyfinId = (string?)null, title = v.JellyfinId } : null)
+                        : k.StartsWith("report:", StringComparison.Ordinal)
                         ? (v.State == "fixed" ? NoticeOf("fixed", "Fixed: the problem you reported with " + v.Name + (string.IsNullOrWhiteSpace(v.Extra) ? "." : ". \"" + v.Extra + "\""), v.JellyfinId) : null)
                         : v.State switch
                         {
                             "approved" when before is null or "asked" => NoticeOf("approved", "Approved: " + v.Name + ". It will download soon.", null),
-                            "turned_down" => NoticeOf("turned_down", "Turned down: " + v.Name + ".", null),
+                            "turned_down" => NoticeOf("turned_down", "Turned down: " + v.Name + "." + (string.IsNullOrWhiteSpace(v.Extra) ? string.Empty : " \"" + v.Extra + "\""), null),
                             "available" => NoticeOf("available", "Ready to watch: " + v.Name + (string.IsNullOrWhiteSpace(v.Extra) ? "" : " (" + v.Extra + ")") + ".", v.JellyfinId),
                             _ => null
                         };
@@ -323,7 +335,7 @@ public partial class HolyArrsRequestsController
         return Ok(new { notices });
     }
 
-    private static object NoticeOf(string type, string text, string? jellyfinId) => new { type, text, jellyfinId };
+    private static object NoticeOf(string type, string text, string? jellyfinId) => new { type, text, jellyfinId, title = (string?)null };
 
     /// <summary>The HolyArrs title (and season or episode) a Jellyfin item stands for.</summary>
     private async Task<(int TitleId, int? Season, int? ItemId, string? What)?> ReportTarget(BaseItem item)

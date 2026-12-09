@@ -38,7 +38,9 @@ public partial class HolyArrsRequestsController
         var asksTask = GetJson("/api/v1/asks?limit=500");
         var viewTask = GetJson("/api/v1/downloads/view?limit=150");
         var logTask = ReadLog();
-        await Task.WhenAll(asksTask, viewTask, logTask).ConfigureAwait(false);
+        var reasonsTask = Reasons();
+        await Task.WhenAll(asksTask, viewTask, logTask, reasonsTask).ConfigureAwait(false);
+        var reasons = reasonsTask.Result;
         if (asksTask.Result is null)
         {
             return StatusCode(502, new { error = "Could not reach HolyArrs." });
@@ -140,7 +142,8 @@ public partial class HolyArrsRequestsController
                 download = dl is null ? null : new { phase = Str(dl["phase"]), label = Str(dl["label"]), progress = Double(dl["progress"]) },
                 // Nothing to take back once it is in the library.
                 canCancel = (isAdmin && state != "available") || (mine && state == "asked"),
-                canDecide = isAdmin && state == "asked"
+                canDecide = isAdmin && state == "asked",
+                reason = state == "turned_down" && reasons.TryGetValue(kind + ":" + tmdb, out var why) ? why.Reason : null
             });
         }
 
@@ -301,7 +304,7 @@ public partial class HolyArrsRequestsController
 
     /// <summary>Admins: approve or turn down a waiting request.</summary>
     [HttpPost("Requests/{id:int}/Decide")]
-    public async Task<ActionResult> DecideRequest([FromRoute] int id, [FromQuery] bool approve)
+    public async Task<ActionResult> DecideRequest([FromRoute] int id, [FromQuery] bool approve, [FromQuery] string? reason)
     {
         var (ok, error) = CheckReady();
         if (!ok)
@@ -327,6 +330,13 @@ public partial class HolyArrsRequestsController
         if (status is < 200 or >= 300)
         {
             return StatusCode(502, new { error = Str(ParseOrNull(text)?["error"]) ?? "HolyArrs refused." });
+        }
+
+        if (!approve && !string.IsNullOrWhiteSpace(reason))
+        {
+            // HolyArrs keeps no reason; remember it here for the person's notice and the Requests tab.
+            var ask = ((await GetJson("/api/v1/asks?limit=500").ConfigureAwait(false))?["asks"] as JsonArray)?.FirstOrDefault(a => Int(a?["id"]) == id);
+            await SaveReason(Str(ask?["kind"]), Str(ask?["tmdb_id"]), reason).ConfigureAwait(false);
         }
 
         _logger.LogInformation("{User} {Action} request {Id} in HolyArrs", userName, approve ? "approved" : "turned down", id);

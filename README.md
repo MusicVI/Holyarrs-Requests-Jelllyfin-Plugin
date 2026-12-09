@@ -13,11 +13,15 @@ The plugin adds to the Jellyfin web app:
   - **Advanced (admins only):** choose the HolyArrs **library folder** and **quality profile** (Pick rules), as Seerr's advanced request options do.
 - **Open:** titles already in your library open their Jellyfin page.
 - **People:** tap anyone in the cast, or a director or creator, for everything they're in: movies and shows, newest first, with *In library* or *Requested* on each. Filter by movies or shows, or hide what you already have. Jellyfin's own person pages get a *Request from HolyArrs* row with their movies and shows that aren't in your library. Searching a name also shows matching people.
-- **Browse by genre and streaming service:** tap a genre on a title page (or under *Browse by genre* on the empty search page), or a service under *Where to watch*, for popular movies and shows in it.
+- **Collections:** a movie that's part of a series shows every part on its title page, with what you have, and a *Request all missing* button.
+- **Browse by genre, streaming service, studio, network or theme:** tap a genre on a title page (or under *Browse by genre* on the empty search page), a service under *Where to watch*, a studio or network under the description, or a theme under *Themes*. Every list can be filtered: movies or shows, popular, top rated or newest, original language, decade and score, with *Show more* for the next page.
+- **Watchlist:** *+ Watchlist* on a title page saves it to request later. For titles not out yet the button reads *Tell me when it's out*, and you get a notice on release (digital release for movies). Your watchlist is in the Requests tab and on the home page.
+- **Home page rows:** *Coming to your library* (your requests with their progress) and *Your watchlist*, near the top of Jellyfin's home page.
 - **Admin tools (admins only):** a *HolyArrs tools* button on Jellyfin movie and show pages, and a panel on title pages: the title's state, *Search now*, why the last search found nothing, every release found with HolyArrs's verdict and reasons, *Download this* (or *Download anyway* for one HolyArrs refused), and which seasons to keep up to date. In the Requests tab, admins can pause, resume or remove a download, or replace it with another release.
 - **Request more seasons:** on a show's Jellyfin page, a button appears when seasons are missing. It opens the season picker.
 - **Report a problem:** a flag button on movie, show, season and episode pages. Pick what's wrong (picture, sound, subtitles, won't play, something else) and add details if you like. The report goes to HolyArrs's Problem reports, noting who sent it from Jellyfin. The button only appears on titles HolyArrs manages.
-- **Notices:** a message pops up in Jellyfin when your request is approved, turned down or ready to watch, or when a problem you reported is fixed. If you weren't using Jellyfin when it happened, you see it next time. Select a "ready" notice to open the title.
+- **Notices:** a message pops up in Jellyfin when your request is approved, turned down (with the admin's reason, if they gave one) or ready to watch, when a watchlist title comes out, or when a problem you reported is fixed. If you weren't using Jellyfin when it happened, you see it next time. Select a "ready" notice to open the title.
+- **Notifications outside Jellyfin:** to Discord, ntfy or any webhook: requests approved, turned down (with the reason) or ready to watch, and watchlist titles out; for admins, requests waiting for approval and new problem reports. With ntfy, `{user}` in the topic address gives each person their own topic.
 - **Request rules:** like Seerr's user permissions, set for everyone or per person on the settings page:
   - Who may request.
   - Who needs approval. Their requests wait in Jellyfin, and only go to HolyArrs once an admin approves them in the Requests tab. Admins get a reminder when requests are waiting.
@@ -68,7 +72,7 @@ The HolyArrs API key stays on the Jellyfin server. Browsers only talk to Jellyfi
 
 ### By hand
 
-Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.8.0.0/`, and restart Jellyfin.
+Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases), unzip it into `<jellyfin config>/plugins/HolyArrs Requests_1.9.0.0/`, and restart Jellyfin.
 
 ## Set up
 
@@ -80,7 +84,8 @@ Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requ
    - **Rules for each person**, for anyone who needs different rules. Untick *Use the rules above* under their name.
    - **HolyArrs address in a browser** (optional), for the admins' *Manage in HolyArrs* link. Leave it blank if browsers use the same address as the server.
    - **Streaming country** (optional), for *Where to watch* and browsing by service. Blank uses Jellyfin's metadata country.
-   - **Calendar tab**, **download progress on posters** and the **Manage in HolyArrs link** can each be turned off.
+   - **Notifications** (optional): a Discord webhook, an ntfy topic (with `{user}` for one topic per person) and token, or any webhook address. *Save and send a test message* checks them.
+   - **Calendar tab**, **home page rows**, **download progress on posters** and the **Manage in HolyArrs link** can each be turned off.
 3. Save, then reload Jellyfin in your browser (Ctrl+Shift+R).
 
 ## How requests reach HolyArrs
@@ -94,7 +99,9 @@ Download the zip from [Releases](https://github.com/strikerromanov/Holyarrs-Requ
 
 Good to know:
 
-- **Requests are made as the owner of the API key.** HolyArrs only lets an outside app act as a member when it has that member's password. In HolyArrs, requests therefore show under the key's owner. The plugin records which Jellyfin user asked in the Jellyfin log and in `requests.json` in the plugin's data folder. Problem reports are kept the same way in `reports.json` (and the note in HolyArrs says who sent it). `notices.json` remembers what each person has already been told. Requests waiting for an admin's approval are kept in `held.json` and sent to HolyArrs when approved. Give the API key to a HolyArrs user who may auto-approve, so approved requests download straight away.
+- **Requests are made as the owner of the API key.** HolyArrs only lets an outside app act as a member when it has that member's password. In HolyArrs, requests therefore show under the key's owner. The plugin records which Jellyfin user asked in the Jellyfin log and in `requests.json` in the plugin's data folder. Problem reports are kept the same way in `reports.json` (and the note in HolyArrs says who sent it). `notices.json` remembers what each person has already been told. Requests waiting for an admin's approval are kept in `held.json` and sent to HolyArrs when approved. Watchlists are in `watchlist.json`, reasons for turned-down requests in `reasons.json`, and `notify-state.json` remembers what notifications were sent.
+- **Studio, network, theme pages and filters use TMDB through Jellyfin's own TMDB connection** (no key to set up). Without it, genre and service pages still work, unfiltered.
+- **Notifications are sent by a scheduled task** (*HolyArrs Requests notifications*, every 2 minutes), so they arrive within a couple of minutes. The first run after setting them up sends nothing old. Give the API key to a HolyArrs user who may auto-approve, so approved requests download straight away.
 - **Direct adds (Advanced) skip HolyArrs's Requests page**, the same way Seerr adds straight to Radarr or Sonarr.
 - **Web app only.** The buttons are added to the Jellyfin web app. It works in browsers (desktop, phone, and Jellyfin's TV layout) and in apps that show the server's web app, such as the Android app. The LG webOS and Samsung Tizen apps also show the web app, so they should work, but they haven't been tested. Native apps such as Android TV, Roku, Swiftfin and Infuse don't run web plugins.
 - Library folders whose name contains "not managed" are hidden from the Advanced folder list.
@@ -114,8 +121,8 @@ Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity
 | `GET /HolyArrsRequests/MyRequests` | The signed-in user's recent requests made through the plugin |
 | `GET /HolyArrsRequests/Activity?scope=mine\|all` | Downloads and requests for the Requests tab. `all` is for admins only |
 | `POST /HolyArrsRequests/Requests/{id}/Cancel` | Cancel a request: members while it waits, admins any request not yet in the library |
-| `POST /HolyArrsRequests/Requests/{id}/Decide?approve=true\|false` | Admins: approve or turn down a request waiting in HolyArrs |
-| `POST /HolyArrsRequests/Held/{id}/Decide?approve=true\|false` | Admins: approve (send to HolyArrs) or turn down a request waiting in Jellyfin |
+| `POST /HolyArrsRequests/Requests/{id}/Decide?approve=true\|false&reason=` | Admins: approve or turn down a request waiting in HolyArrs, with an optional reason |
+| `POST /HolyArrsRequests/Held/{id}/Decide?approve=true\|false&reason=` | Admins: approve (send to HolyArrs) or turn down a request waiting in Jellyfin, with an optional reason |
 | `POST /HolyArrsRequests/Held/{id}/Cancel` | Cancel a request waiting in Jellyfin: members their own, admins any |
 | `GET /HolyArrsRequests/Calendar?back=&ahead=` | Episodes and movie release dates, by default from 14 days back to 45 days ahead |
 | `GET /HolyArrsRequests/Progress` | Active downloads by Jellyfin item, for the progress bars |
@@ -136,6 +143,12 @@ Every endpoint needs a signed-in Jellyfin user, except `ClientScript`. `Activity
 | `POST /HolyArrsRequests/Admin/Release/{id}/Choose?force=` | Admins: download a found release |
 | `POST /HolyArrsRequests/Admin/Title/{id}/Season/{n}?keep=` | Admins: keep a season up to date or stop |
 | `POST /HolyArrsRequests/Admin/Download/{id}/pause\|resume\|remove\|replace` | Admins: control a download |
+| `GET /HolyArrsRequests/Browse?kind=&genre=\|company=\|network=\|keyword=\|services=&language=&yearFrom=&yearTo=&minScore=&sort=&page=` | Movies or shows from TMDB, filtered |
+| `GET /HolyArrsRequests/BrowseName?type=company\|network\|keyword&id=` | The name and logo of a studio, network or theme |
+| `GET /HolyArrsRequests/Watchlist` | My watchlist, with release dates |
+| `POST /HolyArrsRequests/Watchlist` | Add a title (`{kind, tmdbId}`) |
+| `DELETE /HolyArrsRequests/Watchlist?kind=&tmdbId=` | Remove a title |
+| `POST /HolyArrsRequests/Notify/Test` | Admins: send a test notification |
 | `GET /HolyArrsRequests/Notices` | What changed for you since you last looked (requests and reports) |
 
 ## Build

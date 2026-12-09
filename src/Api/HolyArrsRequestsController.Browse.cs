@@ -36,7 +36,9 @@ public partial class HolyArrsRequestsController
         var metaTask = GetJson($"/api/v1/metadata/{kind}/{tmdbId}");
         var imdbTask = ImdbId(kind, tmdbId);
         var titlesTask = TitlesByTmdb();
-        await Task.WhenAll(metaTask, imdbTask, titlesTask).ConfigureAwait(false);
+        var tagsTask = TitleTags(kind, tmdbId);
+        var watchTask = MyWatchEntry(CurrentUser(), kind, tmdbId);
+        await Task.WhenAll(metaTask, imdbTask, titlesTask, tagsTask, watchTask).ConfigureAwait(false);
         var m = metaTask.Result;
         if (m is null)
         {
@@ -92,6 +94,18 @@ public partial class HolyArrsRequestsController
             .Where(s => s is not null && Int(s["number"]) > 0)
             .Count();
 
+        // The movie series it belongs to, when there's more than this one.
+        object? collection = null;
+        if (m["collection"] is JsonObject col && col["parts"] is JsonArray parts && parts.Count > 1)
+        {
+            var list = new List<SearchResult>();
+            AddResults(list, parts, "movie", user, 40);
+            collection = new { id = Str(col["id"]), name = Str(col["name"]), parts = list };
+        }
+
+        var (companies, networks, keywords) = tagsTask.Result;
+        var outDate = OutDateOf(kind, m);
+
         return Ok(new
         {
             kind,
@@ -122,7 +136,15 @@ public partial class HolyArrsRequestsController
             jellyfinId,
             // Admins can manage titles HolyArrs already keeps.
             titleId = titleId > 0 && User.IsInRole("Administrator") ? titleId : (int?)null,
-            similar = similar.Where(s => s.TmdbId != tmdbId).ToList()
+            similar = similar.Where(s => s.TmdbId != tmdbId).ToList(),
+            collection,
+            companies,
+            networks,
+            keywords,
+            originalLanguage = Str(m["original_language"]),
+            onWatchlist = watchTask.Result is not null,
+            outDate,
+            isOut = outDate is not null && string.CompareOrdinal(outDate, DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) <= 0
         });
     }
 

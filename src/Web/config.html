@@ -52,7 +52,46 @@
                 </div>
                 <h3 class="sectionTitle">Rules for each person</h3>
                 <div id="harUsers"><p class="fieldDescription">Loading users…</p></div>
+                <h3 class="sectionTitle">Notifications</h3>
+                <p class="fieldDescription">Messages outside Jellyfin when a request is approved, turned down or ready to watch, when a watchlist title comes out, and (for admins) when a request waits for approval or someone reports a problem. Fill in any of these; leave all blank for no messages. People always see notices inside Jellyfin.</p>
+                <div class="inputContainer">
+                    <input is="emby-input" type="url" id="NotifyDiscordUrl" label="Discord webhook address" autocomplete="off" />
+                    <div class="fieldDescription">In Discord: channel settings, Integrations, Webhooks, New Webhook, Copy Webhook URL.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="url" id="NotifyNtfyUrl" label="ntfy topic address" autocomplete="off" />
+                    <div class="fieldDescription">For example https://ntfy.sh/my-requests. Put {user} in it, like https://ntfy.sh/movies-{user}, to give each person their own topic; admin messages then go to the topic for "admin".</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="password" id="NotifyNtfyToken" label="ntfy access token (optional)" autocomplete="off" />
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="url" id="NotifyWebhookUrl" label="Other webhook address (optional)" autocomplete="off" />
+                    <div class="fieldDescription">Gets a JSON POST for each message: event, title, message, user, kind, tmdbId, poster.</div>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="NotifyMembers" />
+                        <span>Send people's request updates (approved, turned down, ready to watch, watchlist titles out)</span>
+                    </label>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="NotifyAdmins" />
+                        <span>Send admin messages (requests waiting for approval, problem reports)</span>
+                    </label>
+                </div>
+                <div style="margin:.5em 0 1.5em">
+                    <button is="emby-button" type="button" id="harNotifyTest" class="raised"><span>Save and send a test message</span></button>
+                    <div id="harNotifyResult" class="fieldDescription"></div>
+                </div>
                 <h3 class="sectionTitle">Extras</h3>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="ShowHomeRows" />
+                        <span>Show "Coming to your library" and "Your watchlist" rows on the home page</span>
+                    </label>
+                </div>
                 <div class="inputContainer">
                     <input is="emby-input" type="text" id="StreamingRegion" maxlength="2" label="Streaming country (two letters, optional)" />
                     <div class="fieldDescription">For "Where to watch" and browsing by streaming service, for example BE or US. Leave blank to use Jellyfin's metadata country.</div>
@@ -135,7 +174,8 @@
                     page.querySelector('#AllowAllUsers').checked = config.AllowAllUsers !== false;
                     page.querySelector('#HolyArrsWebUrl').value = config.HolyArrsWebUrl || '';
                     page.querySelector('#StreamingRegion').value = config.StreamingRegion || '';
-                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K'].forEach(function (k) { page.querySelector('#' + k).checked = config[k] !== false; });
+                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K', 'NotifyMembers', 'NotifyAdmins', 'ShowHomeRows'].forEach(function (k) { page.querySelector('#' + k).checked = config[k] !== false; });
+                    ['NotifyDiscordUrl', 'NotifyNtfyUrl', 'NotifyNtfyToken', 'NotifyWebhookUrl'].forEach(function (k) { page.querySelector('#' + k).value = config[k] || ''; });
                     page.querySelector('#DefaultMovieLimit').value = num(config.DefaultMovieLimit);
                     page.querySelector('#DefaultShowLimit').value = num(config.DefaultShowLimit);
                     return ApiClient.getUsers().then(function (users) { renderUsers(config, users || []); loadedUsers = true; });
@@ -143,22 +183,38 @@
                     page.querySelector('#harUsers').innerHTML = '<p class="fieldDescription">Could not load the users.</p>';
                 }).then(function () { Dashboard.hideLoadingMsg(); });
             });
-            page.querySelector('#holyArrsRequestsConfigForm').addEventListener('submit', function (e) {
-                e.preventDefault();
-                Dashboard.showLoadingMsg();
-                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+            function save() {
+                return ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                     config.HolyArrsUrl = page.querySelector('#HolyArrsUrl').value.trim();
                     config.ApiKey = page.querySelector('#ApiKey').value.trim();
                     config.AllowAllUsers = page.querySelector('#AllowAllUsers').checked;
                     config.HolyArrsWebUrl = page.querySelector('#HolyArrsWebUrl').value.trim();
                     config.StreamingRegion = page.querySelector('#StreamingRegion').value.trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
-                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K'].forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
+                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K', 'NotifyMembers', 'NotifyAdmins', 'ShowHomeRows'].forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
+                    ['NotifyDiscordUrl', 'NotifyNtfyUrl', 'NotifyNtfyToken', 'NotifyWebhookUrl'].forEach(function (k) { config[k] = page.querySelector('#' + k).value.trim(); });
                     config.DefaultMovieLimit = num(page.querySelector('#DefaultMovieLimit').value);
                     config.DefaultShowLimit = num(page.querySelector('#DefaultShowLimit').value);
                     if (loadedUsers) config.UserRules = readUsers();
-                    ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                    return ApiClient.updatePluginConfiguration(pluginId, config);
                 });
+            }
+            page.querySelector('#holyArrsRequestsConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                save().then(Dashboard.processPluginConfigurationUpdateResult, function () { Dashboard.hideLoadingMsg(); });
                 return false;
+            });
+            page.querySelector('#harNotifyTest').addEventListener('click', function () {
+                var out = page.querySelector('#harNotifyResult');
+                out.textContent = 'Sending…';
+                save().then(function () {
+                    return fetch(ApiClient.getUrl('HolyArrsRequests/Notify/Test'), { method: 'POST', headers: { 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"', 'Accept': 'application/json' } });
+                }).then(function (r) {
+                    return r.json().catch(function () { return {}; }).then(function (j) {
+                        if (!r.ok) { out.textContent = j.error || ('Error ' + r.status); return; }
+                        out.textContent = (j.results || []).map(function (x) { return x.channel + ': ' + (x.ok ? 'sent' : 'failed (' + (x.error || '') + ')'); }).join(' · ');
+                    });
+                }).catch(function (err) { out.textContent = 'Could not send: ' + err.message; });
             });
         })();
     </script>

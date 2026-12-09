@@ -9,6 +9,14 @@
     "imageUrl": "",
     "versions": [
       {
+        "version": "1.9.0.0",
+        "changelog": "Collections: see every movie in a series on its title page and request the missing ones in one go. Studio, network and theme pages. Filters on every browse page: movies or shows, popular, top rated or newest, original language, decade and score, with Show more. Watchlist with \"tell me when it's out\". Notifications to Discord, ntfy (one topic per person if you like) or any webhook. Admins can give a reason when turning a request down. \"Coming to your library\" and \"Your watchlist\" rows on the home page.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/strikerromanov/Holyarrs-Requests-Jelllyfin-Plugin/releases/download/v1.9.0.0/holyarrs-requests_1.9.0.0.zip",
+        "checksum": "69d76a8e87ad5f0acda7eae9e85f5a25",
+        "timestamp": "2026-12-09T12:18:55Z"
+      },
+      {
         "version": "1.8.0.0",
         "changelog": "Title pages for movies and shows: backdrop, description, cast, trailer, where to watch, IMDb and TMDB links, more from the director, more like this. People pages with every movie and show someone is in, filterable, also added to Jellyfin's own person pages. Browse by genre and streaming service. People in search. Admin tools: search now, why nothing was found, pick a release, keep seasons up to date, and pause, resume, remove or replace downloads.",
         "targetAbi": "12.0.0.0",

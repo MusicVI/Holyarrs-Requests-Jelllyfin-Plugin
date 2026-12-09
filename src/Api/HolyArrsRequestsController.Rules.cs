@@ -131,7 +131,7 @@ public partial class HolyArrsRequestsController
 
     /// <summary>Admins: approve (send to HolyArrs) or turn down a request that waits in Jellyfin.</summary>
     [HttpPost("Held/{id}/Decide")]
-    public async Task<ActionResult> DecideHeld([FromRoute] string id, [FromQuery] bool approve)
+    public async Task<ActionResult> DecideHeld([FromRoute] string id, [FromQuery] bool approve, [FromQuery] string? reason)
     {
         var (ok, error) = CheckReady();
         if (!ok)
@@ -187,8 +187,14 @@ public partial class HolyArrsRequestsController
                 e.State = "turned_down";
                 e.DecidedAt = DateTime.UtcNow;
                 e.DecidedBy = by;
+                e.Reason = Truncate(reason?.Trim(), 300);
             }
         }).ConfigureAwait(false);
+
+        if (!approve)
+        {
+            await SaveReason(entry.Body.Kind, entry.Body.TmdbId, reason).ConfigureAwait(false);
+        }
 
         _logger.LogInformation("{By} {Action} {User}'s request for {Name}", by, approve ? "approved" : "turned down", entry.User, entry.Body.Name);
         return Ok(new { ok = true });
@@ -269,7 +275,8 @@ public partial class HolyArrsRequestsController
                 jellyfinId = b.Kind is "movie" or "show" && b.TmdbId is not null ? FindJellyfinItem(b.Kind, b.TmdbId, user) : null,
                 download = (object?)null,
                 canCancel = isAdmin || (mine && waiting),
-                canDecide = isAdmin && waiting
+                canDecide = isAdmin && waiting,
+                reason = waiting ? null : h.Reason
             });
         }
 
@@ -288,11 +295,11 @@ public partial class HolyArrsRequestsController
     }
 
     /// <summary>This person's requests that wait or were turned down in Jellyfin, for notices: "held:id" -> state.</summary>
-    private static async Task<Dictionary<string, (string State, string? Name)>> HeldStates(Jellyfin.Database.Implementations.Entities.User user)
+    private static async Task<Dictionary<string, (string State, string? Name, string? Reason)>> HeldStates(Jellyfin.Database.Implementations.Entities.User user)
     {
         var held = await ReadStore<List<HeldAsk>>(HeldPath).ConfigureAwait(false);
         return held.Where(h => string.Equals(h.UserId, user.Id.ToString("N"), StringComparison.OrdinalIgnoreCase))
-            .ToDictionary(h => "held:" + h.Id, h => (h.State == "waiting" ? "asked" : "turned_down", h.Body.Name), StringComparer.Ordinal);
+            .ToDictionary(h => "held:" + h.Id, h => (h.State == "waiting" ? "asked" : "turned_down", h.Body.Name, h.Reason), StringComparer.Ordinal);
     }
 
     /// <summary>How many requests wait in Jellyfin for an admin.</summary>
@@ -323,5 +330,7 @@ public partial class HolyArrsRequestsController
         public DateTime DecidedAt { get; set; }
 
         public string? DecidedBy { get; set; }
+
+        public string? Reason { get; set; }
     }
 }

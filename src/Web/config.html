@@ -23,12 +23,36 @@
                     <input is="emby-input" type="password" id="ApiKey" label="HolyArrs API key" autocomplete="off" />
                     <div class="fieldDescription">Stays on the server. Browsers never see it.</div>
                 </div>
+                <h3 class="sectionTitle">Request rules</h3>
+                <p class="fieldDescription">These apply to everyone who doesn't have their own rules below. Admins can always request, never wait for approval and have no limits.</p>
                 <div class="checkboxContainer">
                     <label>
                         <input is="emby-checkbox" type="checkbox" id="AllowAllUsers" />
-                        <span>Let every Jellyfin user request (otherwise admins only)</span>
+                        <span>Everyone may request (otherwise only admins and people given their own rules)</span>
                     </label>
                 </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="DefaultAutoApprove" />
+                        <span>Send requests to HolyArrs straight away (otherwise an admin approves them in the Requests tab first)</span>
+                    </label>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input is="emby-checkbox" type="checkbox" id="DefaultAllow4K" />
+                        <span>Allow 4K requests</span>
+                    </label>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" min="0" max="999" id="DefaultMovieLimit" label="Movie requests per week (0 = no limit)" />
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" min="0" max="999" id="DefaultShowLimit" label="Show requests per week (0 = no limit)" />
+                    <div class="fieldDescription">A week is the last 7 days. Each request counts once, whatever the number of seasons.</div>
+                </div>
+                <h3 class="sectionTitle">Rules for each person</h3>
+                <div id="harUsers"><p class="fieldDescription">Loading users…</p></div>
+                <h3 class="sectionTitle">Extras</h3>
                 <div class="checkboxContainer">
                     <label>
                         <input is="emby-checkbox" type="checkbox" id="ShowCalendar" />
@@ -57,6 +81,48 @@
         (function () {
             var pluginId = '6f1b7c1e-3a52-4c1d-9b7e-4a1d2b0c7e11';
             var page = document.querySelector('#holyArrsRequestsConfigPage');
+            var RULE_BOXES = [['CanRequest', 'May request'], ['AutoApprove', 'Requests go to HolyArrs straight away (no approval needed)'], ['Allow4K', 'May request 4K']];
+            function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+            function num(v) { var n = parseInt(v, 10); return isNaN(n) || n < 0 ? 0 : Math.min(n, 999); }
+            function renderUsers(config, users) {
+                var box = page.querySelector('#harUsers');
+                var rules = {};
+                (config.UserRules || []).forEach(function (r) { rules[(r.UserId || '').toLowerCase()] = r; });
+                var html = '';
+                var admins = [];
+                users.sort(function (a, b) { return a.Name.localeCompare(b.Name); }).forEach(function (u) {
+                    if (u.Policy && u.Policy.IsAdministrator) { admins.push(u.Name); return; }
+                    var id = u.Id.replace(/-/g, '').toLowerCase();
+                    var r = rules[id];
+                    var def = { CanRequest: true, AutoApprove: config.DefaultAutoApprove !== false, Allow4K: config.DefaultAllow4K !== false, MovieLimit: config.DefaultMovieLimit || 0, ShowLimit: config.DefaultShowLimit || 0 };
+                    var v = r || def;
+                    html += '<div class="har-user" data-id="' + id + '" style="margin:1em 0 1.5em;padding:.8em 1em;border-radius:.4em;background:rgba(128,128,128,.12)">'
+                        + '<h4 style="margin:.2em 0 .5em">' + esc(u.Name) + '</h4>'
+                        + '<div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" class="har-def"' + (r ? '' : ' checked') + ' /><span>Use the rules above</span></label></div>'
+                        + '<div class="har-own"' + (r ? '' : ' style="display:none"') + '>'
+                        + RULE_BOXES.map(function (b) { return '<div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" data-k="' + b[0] + '"' + (v[b[0]] ? ' checked' : '') + ' /><span>' + b[1] + '</span></label></div>'; }).join('')
+                        + '<div class="inputContainer"><input is="emby-input" type="number" min="0" max="999" data-k="MovieLimit" label="Movie requests per week (0 = no limit)" value="' + num(v.MovieLimit) + '" /></div>'
+                        + '<div class="inputContainer"><input is="emby-input" type="number" min="0" max="999" data-k="ShowLimit" label="Show requests per week (0 = no limit)" value="' + num(v.ShowLimit) + '" /></div>'
+                        + '</div></div>';
+                });
+                if (!html) html = '<p class="fieldDescription">Everyone else on this server is an admin.</p>';
+                if (admins.length) html += '<p class="fieldDescription">Admins (no rules apply): ' + esc(admins.join(', ')) + '</p>';
+                box.innerHTML = html;
+                box.querySelectorAll('.har-def').forEach(function (cb) {
+                    cb.addEventListener('change', function () { cb.closest('.har-user').querySelector('.har-own').style.display = cb.checked ? 'none' : ''; });
+                });
+            }
+            function readUsers() {
+                var out = [];
+                page.querySelectorAll('#harUsers .har-user').forEach(function (row) {
+                    if (row.querySelector('.har-def').checked) return;
+                    var r = { UserId: row.getAttribute('data-id') };
+                    row.querySelectorAll('[data-k]').forEach(function (i) { r[i.getAttribute('data-k')] = i.type === 'checkbox' ? i.checked : num(i.value); });
+                    out.push(r);
+                });
+                return out;
+            }
+            var loadedUsers = false;
             page.addEventListener('pageshow', function () {
                 Dashboard.showLoadingMsg();
                 ApiClient.getPluginConfiguration(pluginId).then(function (config) {
@@ -64,9 +130,13 @@
                     page.querySelector('#ApiKey').value = config.ApiKey || '';
                     page.querySelector('#AllowAllUsers').checked = config.AllowAllUsers !== false;
                     page.querySelector('#HolyArrsWebUrl').value = config.HolyArrsWebUrl || '';
-                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink'].forEach(function (k) { page.querySelector('#' + k).checked = config[k] !== false; });
-                    Dashboard.hideLoadingMsg();
-                });
+                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K'].forEach(function (k) { page.querySelector('#' + k).checked = config[k] !== false; });
+                    page.querySelector('#DefaultMovieLimit').value = num(config.DefaultMovieLimit);
+                    page.querySelector('#DefaultShowLimit').value = num(config.DefaultShowLimit);
+                    return ApiClient.getUsers().then(function (users) { renderUsers(config, users || []); loadedUsers = true; });
+                }).catch(function () {
+                    page.querySelector('#harUsers').innerHTML = '<p class="fieldDescription">Could not load the users.</p>';
+                }).then(function () { Dashboard.hideLoadingMsg(); });
             });
             page.querySelector('#holyArrsRequestsConfigForm').addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -76,7 +146,10 @@
                     config.ApiKey = page.querySelector('#ApiKey').value.trim();
                     config.AllowAllUsers = page.querySelector('#AllowAllUsers').checked;
                     config.HolyArrsWebUrl = page.querySelector('#HolyArrsWebUrl').value.trim();
-                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink'].forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
+                    ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K'].forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
+                    config.DefaultMovieLimit = num(page.querySelector('#DefaultMovieLimit').value);
+                    config.DefaultShowLimit = num(page.querySelector('#DefaultShowLimit').value);
+                    if (loadedUsers) config.UserRules = readUsers();
                     ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
                 });
                 return false;

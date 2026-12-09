@@ -283,6 +283,9 @@ public partial class HolyArrsRequestsController : ControllerBase
         var rulesTask = isAdmin ? GetJson("/api/v1/pick-rules") : Task.FromResult<JsonNode?>(null);
         await Task.WhenAll(settingsTask, foldersTask, rulesTask).ConfigureAwait(false);
 
+        var me = CurrentUser();
+        var mine = RulesFor(me);
+        var note = me is null ? null : await RulesNote(mine, me.Username, kind).ConfigureAwait(false);
         var qualities = new List<object>();
         foreach (var q in (settingsTask.Result?["qualities"]?[kind] as JsonArray) ?? new JsonArray())
         {
@@ -295,6 +298,11 @@ public partial class HolyArrsRequestsController : ControllerBase
             var label = Str(q?["label"]);
             label = string.IsNullOrWhiteSpace(label) ? Str(q?["name"]) : label;
             label = string.IsNullOrWhiteSpace(label) ? (id == "4k" ? "4K" : id == "standard" ? "Standard" : id) : label;
+            if (!mine.Allow4K && (Is4K(id) || Is4K(label)))
+            {
+                continue;
+            }
+
             qualities.Add(new { id, label });
         }
 
@@ -319,7 +327,7 @@ public partial class HolyArrsRequestsController : ControllerBase
             }
         }
 
-        return Ok(new { isAdmin, qualities, folders, rules });
+        return Ok(new { isAdmin, qualities, folders, rules, note });
     }
 
     /// <summary>Asks HolyArrs for a movie, a whole show, or chosen seasons.</summary>
@@ -344,15 +352,16 @@ public partial class HolyArrsRequestsController : ControllerBase
             return Unauthorized();
         }
 
-        var cfg = Plugin.Instance!.Configuration;
-        if (!cfg.AllowAllUsers && !User.IsInRole("Administrator"))
-        {
-            return StatusCode(403, new { error = "Requests are turned off for your account." });
-        }
-
         if (body.Quality is not null && !QualityRegex().IsMatch(body.Quality))
         {
             return BadRequest(new { error = "Bad request." });
+        }
+
+        var rules = RulesFor(user);
+        var refused = await CheckRules(rules, user.Username, body).ConfigureAwait(false);
+        if (refused is not null)
+        {
+            return refused;
         }
 
         var what = body.Kind == "show"
@@ -371,41 +380,57 @@ public partial class HolyArrsRequestsController : ControllerBase
                 return await AddDirect(body, user, what).ConfigureAwait(false);
             }
 
-            var payload = new JsonObject { ["id"] = "tmdb:" + body.TmdbId, ["kind"] = body.Kind };
-            if (!string.IsNullOrEmpty(body.Quality))
+            if (!rules.AutoApprove)
             {
-                payload["quality"] = body.Quality;
-                what += " in " + body.Quality;
+                body.LibraryFolderId = 0;
+                body.PickRulesId = 0;
+                return await Hold(user, body, what).ConfigureAwait(false);
             }
 
-            if (body.Kind == "show")
-            {
-                if (body.Seasons is { Length: > 0 })
-                {
-                    payload["seasons"] = new JsonArray(body.Seasons.Distinct().OrderBy(s => s).Select(s => (JsonNode)s).ToArray());
-                }
-
-                if (body.FutureOnly)
-                {
-                    payload["future_only"] = true;
-                }
-            }
-
-            var (status, text) = await Send(HttpMethod.Post, "/api/v1/asks", payload).ConfigureAwait(false);
-            if (status is < 200 or > 299)
-            {
-                return Refused(user, body, what, status, text);
-            }
-
-            _logger.LogInformation("{User} requested {Name} tmdb:{Id} ({What}) in HolyArrs", user.Username, body.Name, body.TmdbId, what);
-            await AppendLog(user.Username, body, what).ConfigureAwait(false);
-            return Ok(new { ok = true, state = Str(ParseOrNull(text)?["ask"]?["state_label"]) ?? "Requested" });
+            return await SendAsk(body, user.Username, what).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             _logger.LogWarning(ex, "Could not reach HolyArrs");
             return StatusCode(502, new { error = "Could not reach HolyArrs." });
         }
+    }
+
+    // Sends a request to HolyArrs as the API key's owner and remembers which Jellyfin user it was for.
+    private async Task<ActionResult> SendAsk(AskBody body, string userName, string what)
+    {
+        var payload = new JsonObject { ["id"] = "tmdb:" + body.TmdbId, ["kind"] = body.Kind };
+        if (!string.IsNullOrEmpty(body.Quality))
+        {
+            payload["quality"] = body.Quality;
+            if (!what.Contains(" in " + body.Quality, StringComparison.Ordinal))
+            {
+                what += " in " + body.Quality;
+            }
+        }
+
+        if (body.Kind == "show")
+        {
+            if (body.Seasons is { Length: > 0 })
+            {
+                payload["seasons"] = new JsonArray(body.Seasons.Distinct().OrderBy(s => s).Select(s => (JsonNode)s).ToArray());
+            }
+
+            if (body.FutureOnly)
+            {
+                payload["future_only"] = true;
+            }
+        }
+
+        var (status, text) = await Send(HttpMethod.Post, "/api/v1/asks", payload).ConfigureAwait(false);
+        if (status is < 200 or > 299)
+        {
+            return Refused(userName, body, what, status, text);
+        }
+
+        _logger.LogInformation("{User} requested {Name} tmdb:{Id} ({What}) in HolyArrs", userName, body.Name, body.TmdbId, what);
+        await AppendLog(userName, body, what).ConfigureAwait(false);
+        return Ok(new { ok = true, state = Str(ParseOrNull(text)?["ask"]?["state_label"]) ?? "Requested" });
     }
 
     // Admin path: adds the title straight into the HolyArrs Library with the chosen folder and Pick rules,
@@ -459,7 +484,7 @@ public partial class HolyArrsRequestsController : ControllerBase
         var (status, text) = await Send(HttpMethod.Post, path, payload).ConfigureAwait(false);
         if (status is < 200 or > 299)
         {
-            return Refused(user, body, what, status, text);
+            return Refused(user.Username, body, what, status, text);
         }
 
         if (pickSeasons)
@@ -492,9 +517,9 @@ public partial class HolyArrsRequestsController : ControllerBase
         return Ok(new { ok = true, state = "Added" });
     }
 
-    private ObjectResult Refused(Jellyfin.Database.Implementations.Entities.User user, AskBody body, string what, int status, string text)
+    private ObjectResult Refused(string userName, AskBody body, string what, int status, string text)
     {
-        _logger.LogWarning("HolyArrs refused {User}'s request for {Name} tmdb:{Id} ({What}): {Status} {Body}", user.Username, body.Name, body.TmdbId, what, status, Truncate(text, 300));
+        _logger.LogWarning("HolyArrs refused {User}'s request for {Name} tmdb:{Id} ({What}): {Status} {Body}", userName, body.Name, body.TmdbId, what, status, Truncate(text, 300));
         return StatusCode(502, new { error = Str(ParseOrNull(text)?["error"]) ?? "HolyArrs refused the request." });
     }
 

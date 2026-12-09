@@ -16,6 +16,21 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Whether non-admin users may request. Admins always may.</summary>
     public bool AllowAllUsers { get; set; } = true;
 
+    /// <summary>Default rule: requests go to HolyArrs straight away. Off: an admin approves them in the Requests tab first.</summary>
+    public bool DefaultAutoApprove { get; set; } = true;
+
+    /// <summary>Default rule: may pick a 4K quality.</summary>
+    public bool DefaultAllow4K { get; set; } = true;
+
+    /// <summary>Default rule: movie requests per 7 days (0 = no limit).</summary>
+    public int DefaultMovieLimit { get; set; }
+
+    /// <summary>Default rule: show requests per 7 days (0 = no limit).</summary>
+    public int DefaultShowLimit { get; set; }
+
+    /// <summary>Users with their own rules. Admins always may request, without approval or limits.</summary>
+    public UserRule[] UserRules { get; set; } = System.Array.Empty<UserRule>();
+
     /// <summary>Show the Calendar tab.</summary>
     public bool ShowCalendar { get; set; } = true;
 

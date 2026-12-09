@@ -241,7 +241,8 @@ public partial class HolyArrsRequestsController
             .Select(e => e.Kind + ":" + e.TmdbId).ToHashSet(StringComparer.Ordinal);
         var myReports = reports.Where(r => r.Id > 0 && string.Equals(r.User, user.Username, StringComparison.OrdinalIgnoreCase))
             .GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.Last());
-        if (myAsks.Count == 0 && myReports.Count == 0)
+        var myHeld = await HeldStates(user).ConfigureAwait(false);
+        if (myAsks.Count == 0 && myReports.Count == 0 && myHeld.Count == 0)
         {
             return Ok(new { notices = Array.Empty<object>() });
         }
@@ -280,6 +281,11 @@ public partial class HolyArrsRequestsController
                     now["report:" + id] = (Str(r!["state"]) ?? string.Empty, Str(r["title_name"]) ?? mine.Name, Str(r["reply"]), mine.ItemId);
                 }
             }
+        }
+
+        foreach (var (k, v) in myHeld)
+        {
+            now[k] = (v.State, v.Name, null, null);
         }
 
         var notices = new List<object>();

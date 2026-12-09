@@ -86,6 +86,7 @@
         '.har-actions{display:flex;flex-wrap:wrap;}',
         '.har-actions .har-btn{width:auto;padding:.7em 1.3em;font-size:.9em;margin:0 .6em .6em 0;}',
         '.har-opts{margin:.2em 0 1em;}',
+        '.har-rules{font-size:.9em;opacity:.8;margin:0 0 .8em;padding:.5em .7em;border-radius:.4em;background:rgba(128,128,128,.15);}',
         '.har-opts > *{margin-bottom:.7em;}',
         '.har-flabel{font-size:.78em;font-weight:600;opacity:.65;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.35em;}',
         '.har-chips{display:flex;flex-wrap:wrap;}',
@@ -373,10 +374,11 @@
         var label = btn.textContent;
         btn.textContent = 'Sending…';
         request('POST', 'HolyArrsRequests/Ask', merge({ kind: 'movie', tmdbId: item.tmdbId, name: item.name, poster: item.poster }, extra || {}))
-            .then(function () {
+            .then(function (res) {
                 item.status = 'requested';
                 forgetCaches();
-                toast((extra && extra.libraryFolderId !== undefined ? 'Added ' : 'Requested ') + item.name + '. HolyArrs is on it.');
+                toast(res && res.held ? 'Sent ' + item.name + ' to an admin for approval.'
+                    : (extra && extra.libraryFolderId !== undefined ? 'Added ' : 'Requested ') + item.name + '. HolyArrs is on it.');
                 if (done) done();
             })
             .catch(function (e) {
@@ -578,6 +580,7 @@
             return request('GET', 'HolyArrsRequests/Options?kind=' + kind);
         }).then(function (o) {
             var chips = [];
+            if (o.note) wrap.appendChild(el('p', 'har-rules', o.note));
             if (o.qualities && o.qualities.length > 1) {
                 var qf = el('div');
                 qf.appendChild(el('div', 'har-flabel', 'Quality'));
@@ -771,11 +774,12 @@
                 go.disabled = true;
                 go.classList.remove('har-go');
                 go.textContent = 'Sending…';
-                request('POST', 'HolyArrsRequests/Ask', body).then(function () {
+                request('POST', 'HolyArrsRequests/Ask', body).then(function (res) {
                     forgetCaches();
                     var what = future.checked ? 'new episodes of ' + item.name
                         : body.seasons ? item.name + ' (' + body.seasons.map(seasonName).join(', ') + ')' : item.name;
-                    toast((extra.libraryFolderId !== undefined ? 'Added ' : 'Requested ') + what + '. HolyArrs is on it.');
+                    toast(res && res.held ? 'Sent ' + what + ' to an admin for approval.'
+                        : (extra.libraryFolderId !== undefined ? 'Added ' : 'Requested ') + what + '. HolyArrs is on it.');
                     if (item.status === 'none') item.status = 'requested';
                     if (onChange) onChange();
                     showSeasons(item, area, meta, onChange);
@@ -952,17 +956,19 @@
             acts.appendChild(a);
             return a;
         }
+        var path = r.actionPath || ('Requests/' + r.id);
         if (r.canDecide) {
-            act('Approve', 'har-go', function () { return request('POST', 'HolyArrsRequests/Requests/' + r.id + '/Decide?approve=true').then(function () { toast('Approved ' + r.name + '.'); }); });
-            act('Turn down', '', function () { return request('POST', 'HolyArrsRequests/Requests/' + r.id + '/Decide?approve=false').then(function () { toast('Turned down ' + r.name + '.'); }); });
+            act('Approve', 'har-go', function () { return request('POST', 'HolyArrsRequests/' + path + '/Decide?approve=true').then(function () { toast('Approved ' + r.name + '.'); }); });
+            act('Turn down', '', function () { return request('POST', 'HolyArrsRequests/' + path + '/Decide?approve=false').then(function () { toast('Turned down ' + r.name + '.'); }); });
         }
         if (r.canCancel) {
             var label = r.state === 'asked' ? 'Cancel request' : 'Remove request';
             act(label, '', function () {
                 var msg = r.state === 'asked' ? 'Cancel the request for ' + r.name + '?'
+                    : r.held ? 'Remove the turned-down request for ' + r.name + '?'
                     : 'Remove the request for ' + r.name + '? Files already downloaded stay.';
                 if (!window.confirm(msg)) return Promise.reject({ quiet: true });
-                return request('POST', 'HolyArrsRequests/Requests/' + r.id + '/Cancel').then(function () { toast('Request removed.'); });
+                return request('POST', 'HolyArrsRequests/' + path + '/Cancel').then(function () { toast('Request removed.'); });
             });
         }
         if (acts.children.length) c.appendChild(acts);
@@ -1339,6 +1345,11 @@
             notices.loading = false;
             notices.at = Date.now();
             (d.notices || []).forEach(function (n) { notices.queue.push(n); });
+            if (!notices.toldWaiting && info && info.isAdmin && info.waitingForAdmin > 0) {
+                notices.toldWaiting = true;
+                var w = info.waitingForAdmin;
+                notices.queue.push({ text: (w === 1 ? '1 request waits' : w + ' requests wait') + ' for your approval in the Requests tab.' });
+            }
             showNextNotice();
         }).catch(function () { notices.loading = false; notices.at = Date.now(); });
     }

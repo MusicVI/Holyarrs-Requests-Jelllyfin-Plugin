@@ -144,6 +144,9 @@ public partial class HolyArrsRequestsController
             });
         }
 
+        // Requests that wait in Jellyfin for an admin (or were turned down there) come first.
+        requests.InsertRange(0, await HeldRows(user, everyone, isAdmin).ConfigureAwait(false));
+
         // Pick the downloads to show first, then fill in Jellyfin links for titles nobody requested.
         var cutoff = DateTime.UtcNow.AddHours(-48);
         var activeRows = new List<JsonNode>();

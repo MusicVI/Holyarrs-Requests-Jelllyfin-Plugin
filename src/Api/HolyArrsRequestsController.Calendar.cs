@@ -15,16 +15,19 @@ public partial class HolyArrsRequestsController
 
     /// <summary>What the browser needs to decide which extras to show.</summary>
     [HttpGet("Info")]
-    public ActionResult Info()
+    public async Task<ActionResult> Info()
     {
         var cfg = Plugin.Instance!.Configuration;
         var isAdmin = User.IsInRole("Administrator");
+        var rules = RulesFor(CurrentUser());
         var web = string.IsNullOrWhiteSpace(cfg.HolyArrsWebUrl) ? cfg.HolyArrsUrl : cfg.HolyArrsWebUrl;
         return Ok(new
         {
             isAdmin,
             calendar = cfg.ShowCalendar,
-            canRequest = cfg.AllowAllUsers || isAdmin,
+            canRequest = rules.CanRequest,
+            needsApproval = !rules.AutoApprove,
+            waitingForAdmin = isAdmin ? await WaitingCount().ConfigureAwait(false) : 0,
             posterProgress = cfg.ShowPosterProgress,
             // Only admins get a link into HolyArrs; members can't sign in there anyway.
             holyArrsWebUrl = isAdmin && cfg.ShowAdminLink && !string.IsNullOrWhiteSpace(web) ? web.TrimEnd('/') : null

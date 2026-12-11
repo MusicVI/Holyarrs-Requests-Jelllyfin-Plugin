@@ -310,8 +310,8 @@
         '.har-wl-x{display:block;margin:.2em auto 0;font-size:.8em;}',
         '.har-home-card .har-pill{display:inline-block;margin-top:.25em;}',
         '.har-home-card.har-plain{text-align:center;}',
-        '.har-home-card.har-plain .har-title{margin:.5em 0 .05em;}',
-        '.har-year{font-size:.75em;opacity:.6;margin:0 0 .2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+        '.har-home-card.har-plain .har-title{font-size:1em;color:#fff;line-height:1.35;margin:.6em 0 0;}',
+        '.har-year{font-size:.86em;line-height:1.35;color:#fff;opacity:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
         '@media (max-width:600px){.har-report{width:100%;}}',
         '@media (prefers-reduced-motion:reduce){.har-bar-fill{transition:none;}}',
         '@media (prefers-reduced-motion:reduce){.har-poster,.har-btn,.har-overlay,.har-modal{transition:none;animation:none;}.har-poster:hover,.har-poster:focus-visible,.layout-tv .har-poster:focus,.layout-tv .har-btn:focus{transform:none;}}'

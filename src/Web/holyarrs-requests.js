@@ -3057,7 +3057,7 @@
 
     var HOME_ID = 'holyarrs-home-rows';
 
-    function homeRequestCard(q) {
+    function homeRequestCard(q, plain) {
         var st = requestStatus(q);
         var c = el('div', 'har-card har-home-card');
         var p = el('button', 'har-poster');
@@ -3066,17 +3066,21 @@
         p.setAttribute('aria-label', (q.name || 'Unknown') + ', ' + st.text);
         if (q.poster) { var img = el('img'); img.loading = 'lazy'; img.alt = ''; img.src = q.poster; p.appendChild(img); }
         else p.appendChild(el('div', 'har-noimg', q.name || ''));
-        p.onclick = function () { openTitle({ kind: q.kind, tmdbId: q.tmdbId, name: q.name, year: q.year, poster: q.poster, status: 'requested' }, p); };
+        // Titles that are already in the library open in Jellyfin itself.
+        p.onclick = plain && q.jellyfinId ? function () { openInJellyfin(q.jellyfinId); }
+            : function () { openTitle({ kind: q.kind, tmdbId: q.tmdbId, name: q.name, year: q.year, poster: q.poster, status: 'requested' }, p); };
         c.appendChild(p);
         c.appendChild(el('div', 'har-title', q.name || 'Unknown'));
+        // The "Requested by …" rows only list titles that are already on the server, so they carry no status pill.
+        if (plain) return c;
         c.appendChild(el('span', 'har-pill ' + st.cls, st.text));
         if (q.download && q.download.phase === 'downloading') c.appendChild(bar(q.download.progress));
         return c;
     }
 
-    function homeRow(items) {
+    function homeRow(items, plain) {
         var row = el('div', 'har-row focuscontainer-x');
-        items.forEach(function (q) { row.appendChild(homeRequestCard(q)); });
+        items.forEach(function (q) { row.appendChild(homeRequestCard(q, plain)); });
         return row;
     }
 
@@ -3111,7 +3115,7 @@
         } else h.appendChild(el('span', null, 'Requested'));
         if (g.items.length > 20) h.appendChild(el('span', 'har-person-n', '20 of ' + g.items.length));
         sec.appendChild(h);
-        sec.appendChild(homeRow(g.items.slice(0, 20)));
+        sec.appendChild(homeRow(g.items.slice(0, 20), true));
         return sec;
     }
 
@@ -3135,7 +3139,9 @@
             if (!h || !r[0]) return;
             // The server decides whose requests this user may see; turned-down ones stay off the home page.
             var all = (r[0].requests || []).filter(function (q) { return q.state !== 'turned_down'; });
-            var groups = byRequester(all).slice(0, 5);
+            // Only titles that are really on the server, split per person.
+            var here = all.filter(function (q) { return q.state === 'available' && q.jellyfinId; });
+            var groups = byRequester(here).slice(0, 5);
             var coming = all.filter(function (q) {
                 return q.state !== 'available' && (q.askedByPeople || []).some(function (p) { return p.mine; });
             }).slice(0, 20);

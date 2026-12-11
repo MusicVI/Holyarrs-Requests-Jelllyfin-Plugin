@@ -236,6 +236,9 @@
         '.har-av + .har-av{margin-left:-.45em;}',
         '.har-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}',
         '.har-av-i{line-height:1;text-transform:uppercase;}',
+        '.har-person-h{display:flex;align-items:center;gap:.45em;}',
+        '.har-person-n{margin-left:auto;font-size:.6em;font-weight:400;opacity:.7;}',
+        '.har-chip-p{display:inline-flex;align-items:center;gap:.45em;padding-left:.35em;}',
         '.har-pill{display:inline-block;font-size:.72em;font-weight:600;padding:.2em .65em;border-radius:1em;background:rgba(255,255,255,.12);}',
         '.har-st-ok{background:rgba(34,160,90,.85);}',
         '.har-st-bad{background:rgba(220,70,60,.85);}',
@@ -1168,8 +1171,14 @@
         // Requests
         var s2 = el('section', 'har-act-sec');
         s2.appendChild(el('h3', null, d.scope === 'all' ? 'All requests' : 'My requests'));
-        var counts = { all: d.requests.length, waiting: 0, progress: 0, ready: 0, declined: 0 };
-        d.requests.forEach(function (r) { counts[requestStatus(r).group]++; });
+        var people = requestPeople(d.requests);
+        if (view.person && !people.some(function (p) { return personKey(p) === view.person; })) view.person = null;
+        var reqs = !view.person ? d.requests : d.requests.filter(function (r) {
+            return (r.askedByPeople || []).some(function (p) { return personKey(p) === view.person; });
+        });
+        var counts = { all: reqs.length, waiting: 0, progress: 0, ready: 0, declined: 0 };
+        reqs.forEach(function (r) { counts[requestStatus(r).group]++; });
+        if (people.length > 1) s2.appendChild(personChips(view, people));
         var chips = el('div', 'har-chips har-filter');
         FILTERS.forEach(function (f) {
             if (f[0] !== 'all' && !counts[f[0]]) return;
@@ -1178,9 +1187,9 @@
             c.onclick = function () { view.filter = f[0]; renderView(view); };
             chips.appendChild(c);
         });
-        if (d.requests.length) s2.appendChild(chips);
-        var list = d.requests.filter(function (r) { return view.filter === 'all' || requestStatus(r).group === view.filter; });
-        if (!counts[view.filter] && view.filter !== 'all') { view.filter = 'all'; list = d.requests; }
+        if (reqs.length) s2.appendChild(chips);
+        var list = reqs.filter(function (r) { return view.filter === 'all' || requestStatus(r).group === view.filter; });
+        if (!counts[view.filter] && view.filter !== 'all') { view.filter = 'all'; list = reqs; }
         if (list.length) {
             var g3 = el('div', 'har-rq-grid');
             list.forEach(function (r) { g3.appendChild(requestCard(r, view)); });
@@ -1193,6 +1202,23 @@
         if (pb && !pbFirst) root.appendChild(pb);
         var ws = watchSection(view);
         if (ws) root.appendChild(ws);
+    }
+
+    // "Everyone" plus one chip per person the server showed; filters the request grid to that person.
+    function personChips(view, people) {
+        var row = el('div', 'har-chips har-filter');
+        [null].concat(people).forEach(function (p) {
+            var k = p ? personKey(p) : null;
+            var on = (view.person || null) === k;
+            var c = el('button', 'har-chip har-chip-p' + (on ? ' har-on' : ''));
+            c.type = 'button';
+            c.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (p) c.appendChild(personAvatar(p, 1.4));
+            c.appendChild(document.createTextNode(!p ? 'Everyone' : personName(p) === 'you' ? 'You' : p.name));
+            c.onclick = function () { view.person = k; renderView(view); };
+            row.appendChild(c);
+        });
+        return row;
     }
 
     function watchSection(view) {
@@ -1234,6 +1260,7 @@
             view.error = null;
             view.data = d;
             view.scope = d.scope;
+            if (d.scope === 'mine') view.person = null;
             // Keep the remote's place: re-focus the same control after redrawing.
             var a = document.activeElement;
             var hadFocus = a && view.root.contains(a);
@@ -1255,7 +1282,7 @@
         var root = el('div', 'har-act');
         container.appendChild(root);
         // No scope at first: the server picks (everyone for admins, own requests for members).
-        var view = { root: root, scope: '', filter: 'all', data: null, lastLoad: 0, loading: false };
+        var view = { root: root, scope: '', filter: 'all', person: null, data: null, lastLoad: 0, loading: false };
         views.push(view);
         renderView(view);
         loadView(view, true);
@@ -2779,6 +2806,25 @@
         return p.mine || (p.id && p.id.toLowerCase() === me) ? 'you' : p.name;
     }
 
+    // One key per person: the Jellyfin user id, else the name.
+    function personKey(p) {
+        return p.id ? String(p.id).toLowerCase() : 'n:' + String(p.name || '').toLowerCase();
+    }
+
+    // Everyone who asked for one of these requests, the busiest first.
+    function requestPeople(requests) {
+        var seen = {};
+        var list = [];
+        requests.forEach(function (r) {
+            (r.askedByPeople || []).forEach(function (p) {
+                var k = personKey(p);
+                if (!seen[k]) list.push(seen[k] = { p: p, n: 0 });
+                seen[k].n++;
+            });
+        });
+        return list.sort(function (a, b) { return b.n - a.n; }).map(function (x) { return x.p; });
+    }
+
     function peopleText(node, people) {
         node.appendChild(el('b', null, personName(people[0])));
         var n = people.length - 1;
@@ -3028,6 +3074,47 @@
         return c;
     }
 
+    function homeRow(items) {
+        var row = el('div', 'har-row focuscontainer-x');
+        items.forEach(function (q) { row.appendChild(homeRequestCard(q)); });
+        return row;
+    }
+
+    function askedTime(q) { return Date.parse(q.askedAt) || 0; }
+
+    // Requests grouped by the first person who asked (null: nobody known), newest first in each group;
+    // the busiest people first, then the most recent, the unknown group last.
+    function byRequester(requests) {
+        var groups = {};
+        var list = [];
+        requests.forEach(function (q) {
+            var p = (q.askedByPeople || [])[0] || null;
+            var k = p ? personKey(p) : '';
+            if (!groups[k]) list.push(groups[k] = { key: k, person: p, items: [] });
+            groups[k].items.push(q);
+        });
+        list.forEach(function (g) { g.items.sort(function (a, b) { return askedTime(b) - askedTime(a); }); });
+        return list.sort(function (a, b) {
+            return (!a.person - !b.person) || (b.items.length - a.items.length) || (askedTime(b.items[0]) - askedTime(a.items[0]));
+        });
+    }
+
+    // "(avatar) Requested by **Sonja**" and, when cut off, "20 of 34" on the right.
+    function personHomeRow(g) {
+        var sec = el('div', 'har-sec');
+        var h = el('h2', 'har-person-h');
+        if (g.person) {
+            h.appendChild(personAvatar(g.person, 1.5));
+            var t = el('span', null, 'Requested by ');
+            t.appendChild(el('b', null, personName(g.person)));
+            h.appendChild(t);
+        } else h.appendChild(el('span', null, 'Requested'));
+        if (g.items.length > 20) h.appendChild(el('span', 'har-person-n', '20 of ' + g.items.length));
+        sec.appendChild(h);
+        sec.appendChild(homeRow(g.items.slice(0, 20)));
+        return sec;
+    }
+
     function tickHome() {
         if (!info || info.homeRows === false || state.homeLoading) return;
         var page = visible(document.querySelectorAll('#indexPage'));
@@ -3039,27 +3126,33 @@
         state.homeLoading = true;
         state.homeAt = Date.now();
         Promise.all([
-            request('GET', 'HolyArrsRequests/Activity?scope=mine').catch(function () { return null; }),
+            request('GET', 'HolyArrsRequests/Activity').catch(function () { return null; }),
             request('GET', 'HolyArrsRequests/Watchlist').catch(function () { return null; })
         ]).then(function (r) {
             state.homeLoading = false;
             var pg = visible(document.querySelectorAll('#indexPage'));
             var h = pg && visible(pg.querySelectorAll('.homeSectionsContainer'));
             if (!h || !r[0]) return;
-            var coming = (r[0].requests || []).filter(function (q) { return q.state !== 'available' && q.state !== 'turned_down'; }).slice(0, 20);
+            // The server decides whose requests this user may see; turned-down ones stay off the home page.
+            var all = (r[0].requests || []).filter(function (q) { return q.state !== 'turned_down'; });
+            var groups = byRequester(all).slice(0, 5);
+            var coming = all.filter(function (q) {
+                return q.state !== 'available' && (q.askedByPeople || []).some(function (p) { return p.mine; });
+            }).slice(0, 20);
             var watch = ((r[1] && r[1].items) || []).filter(function (w) { return w.status !== 'available'; });
-            var key = JSON.stringify([coming.map(function (q) { return q.kind + q.tmdbId + requestStatus(q).text; }), watch.map(function (w) { return w.kind + w.tmdbId + w.status + w.sub; })]);
+            function qk(q) { return q.kind + q.tmdbId + requestStatus(q).text; }
+            var key = JSON.stringify([groups.map(function (g) { return [g.key, g.items.length, g.items.slice(0, 20).map(qk)]; }),
+                coming.map(qk), watch.map(function (w) { return w.kind + w.tmdbId + w.status + w.sub; })]);
             var old = h.querySelector('#' + HOME_ID);
             if (old && old.dataset.key === key) return;
             var nb = el('div');
             nb.id = HOME_ID;
             nb.dataset.key = key;
-            nb.dataset.busy = coming.some(function (q) { return q.download; }) ? '1' : '0';
+            nb.dataset.busy = all.some(function (q) { return q.download; }) ? '1' : '0';
+            groups.forEach(function (g) { nb.appendChild(personHomeRow(g)); });
             if (coming.length) {
                 var s1 = rowSection(null, 'Coming to your library', null);
-                var row = el('div', 'har-row focuscontainer-x');
-                coming.forEach(function (q) { row.appendChild(homeRequestCard(q)); });
-                s1.appendChild(row);
+                s1.appendChild(homeRow(coming));
                 nb.appendChild(s1);
             }
             if (watch.length) {
@@ -3068,7 +3161,17 @@
                 nb.appendChild(s2);
             }
             if (old) old.replaceWith(nb);
-            else h.insertBefore(nb, h.children[1] || null);
+            else {
+                // Below the Recently Added rows when the home screen has them, otherwise right under the first row.
+                var anchor = null;
+                var kids = Array.prototype.slice.call(h.children);
+                for (var i = kids.length - 1; i >= 0; i--) {
+                    var hd = kids[i].querySelector && kids[i].querySelector('h2, h1, .sectionTitle');
+                    if (hd && /^recently added/i.test((hd.textContent || '').trim()) && kids[i].getBoundingClientRect().height > 0) { anchor = kids[i]; break; }
+                }
+                if (anchor && anchor.parentNode === h) h.insertBefore(nb, anchor.nextSibling);
+                else h.insertBefore(nb, h.children[1] || null);
+            }
         }).catch(function () { state.homeLoading = false; });
     }
 

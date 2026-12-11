@@ -309,6 +309,9 @@
         '.har-col-head .har-btn{margin:0;}',
         '.har-wl-x{display:block;margin:.2em auto 0;font-size:.8em;}',
         '.har-home-card .har-pill{display:inline-block;margin-top:.25em;}',
+        '.har-home-card.har-plain{text-align:center;}',
+        '.har-home-card.har-plain .har-title{margin:.5em 0 .05em;}',
+        '.har-year{font-size:.75em;opacity:.6;margin:0 0 .2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
         '@media (max-width:600px){.har-report{width:100%;}}',
         '@media (prefers-reduced-motion:reduce){.har-bar-fill{transition:none;}}',
         '@media (prefers-reduced-motion:reduce){.har-poster,.har-btn,.har-overlay,.har-modal{transition:none;animation:none;}.har-poster:hover,.har-poster:focus-visible,.layout-tv .har-poster:focus,.layout-tv .har-btn:focus{transform:none;}}'
@@ -3059,7 +3062,7 @@
 
     function homeRequestCard(q, plain) {
         var st = requestStatus(q);
-        var c = el('div', 'har-card har-home-card');
+        var c = el('div', 'har-card har-home-card' + (plain ? ' har-plain' : ''));
         var p = el('button', 'har-poster');
         p.type = 'button';
         p.title = q.name || '';
@@ -3072,7 +3075,10 @@
         c.appendChild(p);
         c.appendChild(el('div', 'har-title', q.name || 'Unknown'));
         // The "Requested by …" rows only list titles that are already on the server, so they carry no status pill.
-        if (plain) return c;
+        if (plain) {
+            if (q.year) c.appendChild(el('div', 'har-year', String(q.year)));
+            return c;
+        }
         c.appendChild(el('span', 'har-pill ' + st.cls, st.text));
         if (q.download && q.download.phase === 'downloading') c.appendChild(bar(q.download.progress));
         return c;

@@ -272,6 +272,7 @@ public partial class HolyArrsRequestsController
                 askedAt = h.At.ToString("o"),
                 availableAt = (string?)null,
                 askedBy = h.User,
+                askedByPeople = new[] { new { id = h.UserId, name = h.User, mine } },
                 jellyfinId = b.Kind is "movie" or "show" && b.TmdbId is not null ? FindJellyfinItem(b.Kind, b.TmdbId, user) : null,
                 download = (object?)null,
                 canCancel = isAdmin || (mine && waiting),

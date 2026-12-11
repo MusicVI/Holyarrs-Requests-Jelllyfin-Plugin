@@ -100,6 +100,8 @@ public partial class HolyArrsRequestsController
             }
 
             var state = Str(a["state"]) ?? string.Empty;
+            // Members see only themselves among the askers unless the admin allows everyone.
+            var askedNames = Visible(AskedNames(askers, key, a), user?.Username, canSeeEveryone);
             var jf = FindJellyfinItem(kind, tmdb, user);
             if (titleId is not null && jf is not null)
             {
@@ -128,7 +130,8 @@ public partial class HolyArrsRequestsController
                 quality,
                 askedAt = Str(a["asked_at"]),
                 availableAt = Str(a["available_at"]),
-                askedBy = askers.TryGetValue(key, out var who) ? string.Join(", ", who) : Str(a["asked_by"]?["name"]),
+                askedBy = askedNames.Count > 0 ? string.Join(", ", askedNames) : null,
+                askedByPeople = People(askedNames, user?.Username),
                 jellyfinId = jf,
                 download = dl is null ? null : new { phase = Str(dl["phase"]), label = Str(dl["label"]), progress = Double(dl["progress"]) },
                 // Nothing to take back once it is in the library.
@@ -277,12 +280,7 @@ public partial class HolyArrsRequestsController
             return Ok(none);
         }
 
-        var names = Askers(logTask.Result).TryGetValue(key, out var who) ? who : new List<string>();
-        if (names.Count == 0 && Str(ask["asked_by"]?["name"]) is { Length: > 0 } holyArrsName)
-        {
-            names.Add(holyArrsName);
-        }
-
+        var names = AskedNames(Askers(logTask.Result), key, ask);
         var mine = names.Contains(user.Username, StringComparer.OrdinalIgnoreCase);
         var everyone = User.IsInRole("Administrator") || Plugin.Instance!.Configuration.ShowEveryoneRequests;
         if (!everyone && !mine)
@@ -290,19 +288,8 @@ public partial class HolyArrsRequestsController
             return Ok(none);
         }
 
-        // The viewer's own name first (the page says "you"); other names only when they may be seen.
-        var shown = new List<string>();
-        if (mine)
-        {
-            shown.Add(user.Username);
-        }
-
-        if (everyone)
-        {
-            shown.AddRange(names.Where(n => !string.Equals(n, user.Username, StringComparison.OrdinalIgnoreCase)));
-        }
-
-        return Ok(new { asked = true, mine, names = shown, askedAt = Str(ask["asked_at"]), state = Str(ask["state"]), stateLabel = Str(ask["state_label"]) });
+        var people = People(Visible(names, user.Username, everyone), user.Username);
+        return Ok(new { asked = true, mine, people, askedAt = Str(ask["asked_at"]), state = Str(ask["state"]), stateLabel = Str(ask["state_label"]) });
     }
 
     /// <summary>Take a request back. Members: their own, while it waits. Admins: any request (only the ask goes; files stay).</summary>
@@ -423,6 +410,34 @@ public partial class HolyArrsRequestsController
 
         return askers;
     }
+
+    // The Jellyfin users who asked (from our log), or else the name HolyArrs has on the ask.
+    private static List<string> AskedNames(Dictionary<string, List<string>> askers, string key, JsonNode ask)
+    {
+        if (askers.TryGetValue(key, out var who) && who.Count > 0)
+        {
+            return who;
+        }
+
+        return Str(ask["asked_by"]?["name"]) is { Length: > 0 } holyArrsName ? new List<string> { holyArrsName } : new List<string>();
+    }
+
+    // The viewer first (shown as "you"); the others only when they may be seen.
+    private static List<string> Visible(List<string> names, string? viewer, bool everyone)
+    {
+        bool IsViewer(string n) => string.Equals(n, viewer, StringComparison.OrdinalIgnoreCase);
+        return names.Where(IsViewer).Take(1).Concat(everyone ? names.Where(n => !IsViewer(n)) : Enumerable.Empty<string>()).ToList();
+    }
+
+    // Names -> { id, name, mine }; id is the Jellyfin user id (for the avatar), empty when the name is no Jellyfin user.
+    private List<object> People(List<string> names, string? viewer) => names
+        .Select(n => (object)new
+        {
+            id = _userManager.GetUserByName(n)?.Id.ToString("N") ?? string.Empty,
+            name = n,
+            mine = string.Equals(n, viewer, StringComparison.OrdinalIgnoreCase)
+        })
+        .ToList();
 
     private static double? Double(JsonNode? n) => n is JsonValue v && v.TryGetValue<double>(out var d) ? d : null;
 

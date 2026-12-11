@@ -227,7 +227,15 @@
         '.har-bar-wait .har-bar-fill{background:rgba(220,150,30,.95);}',
         '.har-rq{display:flex;flex-direction:column;overflow:hidden;}',
         '.har-rq-main{display:flex;align-items:flex-start;width:100%;padding:.7em;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:.8em;-webkit-tap-highlight-color:transparent;}',
-        '.har-rq-who{font-size:.75em;opacity:.55;margin-top:.45em;}',
+        '.har-rq-who{font-size:.92em;opacity:.8;margin-top:.5em;}',
+        '.har-rq-who.har-who-people{display:flex;align-items:center;opacity:1;}',
+        '.har-rq-who .har-askedby-text{opacity:.95;}',
+        '.har-who-people b{font-weight:700;color:#fff;}',
+        '.har-avs{display:inline-flex;flex:0 0 auto;margin-right:.5em;}',
+        '.har-av{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.22);color:#fff;font-weight:700;box-shadow:0 0 0 .12em rgba(0,0,0,.55);}',
+        '.har-av + .har-av{margin-left:-.45em;}',
+        '.har-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}',
+        '.har-av-i{line-height:1;text-transform:uppercase;}',
         '.har-pill{display:inline-block;font-size:.72em;font-weight:600;padding:.2em .65em;border-radius:1em;background:rgba(255,255,255,.12);}',
         '.har-st-ok{background:rgba(34,160,90,.85);}',
         '.har-st-bad{background:rgba(220,70,60,.85);}',
@@ -267,7 +275,10 @@
         '.har-cprog{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:1.2em .45em .4em;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85));color:#fff;font-size:.7em;font-weight:600;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6);}',
         '.har-cprog .har-bar{height:.4em;margin-top:.3em;}',
         '.har-dmeta{display:flex;flex-wrap:wrap;align-items:center;margin:.1em 0 .9em;font-size:.92em;}',
-        '.har-askedby{font-size:.92em;opacity:.85;margin:.55em 0 0;}',
+        '.har-askedby{font-size:.92em;margin:.55em 0 0;text-align:left;}',
+        '.har-askedby-pill{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;padding:.3em .9em .3em .3em;border-radius:2em;background:rgba(255,255,255,.1);vertical-align:middle;}',
+        '.har-askedby-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+        '.har-askedby-when{opacity:.6;}',
         '.har-dmeta > *{margin:0 1.2em .4em 0;}',
         '.har-dprog{min-width:14em;max-width:24em;flex:0 1 20em;}',
         '.har-dprog .har-dl-line{margin-top:0;}',
@@ -1033,10 +1044,16 @@
         b.appendChild(el('div', 'har-rq-meta', meta.join(' · ')));
         b.appendChild(el('span', 'har-pill ' + st.cls, st.text));
         if (r.download && r.download.phase === 'downloading') b.appendChild(bar(r.download.progress));
-        var who = [];
-        if (r.askedAt) who.push('Asked ' + ago(r.askedAt));
-        if (view.data && view.data.scope === 'all' && r.askedBy) who.push('by ' + r.askedBy);
-        if (who.length) b.appendChild(el('div', 'har-rq-who', who.join(' ')));
+        var people = r.askedByPeople || [];
+        if (people.length) {
+            // Avatar(s), then "Asked 16 h ago by **Sonja**".
+            var line = el('div', 'har-rq-who har-who-people');
+            line.appendChild(avatarStack(people, 2.1));
+            var txt = el('span', 'har-askedby-text', 'Asked ' + (r.askedAt ? ago(r.askedAt) + ' ' : '') + 'by ');
+            peopleText(txt, people);
+            line.appendChild(txt);
+            b.appendChild(line);
+        } else if (r.askedAt) b.appendChild(el('div', 'har-rq-who', 'Asked ' + ago(r.askedAt)));
         if (r.reason) b.appendChild(el('div', 'har-reason', 'Reason: ' + r.reason));
         main.appendChild(b);
         main.setAttribute('aria-label', (r.name || 'Unknown') + ', ' + st.text);
@@ -2724,17 +2741,61 @@
         });
     }
 
-    // "Requested by sonja, 15 h ago". The server puts the viewer's own name first when it is theirs.
-    function askedLine(r) {
-        if (!r || !r.asked || !r.names || !r.names.length) return '';
-        var who = r.names.map(function (n, i) { return r.mine && i === 0 ? 'you' : n; });
-        var last = who.pop();
-        var when = ago(r.askedAt);
-        return 'Requested by ' + (who.length ? who.join(', ') + ' and ' : '') + last + (when ? ', ' + when : '');
+    // A round Jellyfin profile picture; the person's initials in a filled circle when there is none.
+    function personAvatar(person, size) {
+        var name = (person && person.name) || '';
+        var box = el('span', 'har-av');
+        box.style.width = box.style.height = size + 'em';
+        box.setAttribute('aria-hidden', 'true');
+        function initials() {
+            box.textContent = '';
+            var parts = name.split(/[\s._-]+/).filter(Boolean);
+            var i = el('span', 'har-av-i', (parts.length > 1 ? parts[0].charAt(0) + parts[1].charAt(0) : (parts[0] || '?').charAt(0)).toUpperCase());
+            i.style.fontSize = (size * 0.42) + 'em';
+            box.appendChild(i);
+        }
+        if (person && person.id) {
+            var img = el('img');
+            img.alt = '';
+            img.onerror = initials;
+            img.src = api().getUrl('Users/' + person.id + '/Images/Primary', { maxHeight: 90, quality: 90 });
+            box.appendChild(img);
+        } else {
+            initials();
+        }
+        return box;
     }
 
-    // "Requested by sonja, 15 h ago" right under the buttons, where it is visible without opening More details.
-    function placeAsked(page, text) {
+    // Up to three overlapping avatars.
+    function avatarStack(people, size) {
+        var s = el('span', 'har-avs');
+        people.slice(0, 3).forEach(function (p) { s.appendChild(personAvatar(p, size)); });
+        return s;
+    }
+
+    // "**you**", "**Sonja**" or "**Sonja** and 2 others" (the server puts the viewer first).
+    function personName(p) {
+        var me = String(api().getCurrentUserId() || '').replace(/-/g, '').toLowerCase();
+        return p.mine || (p.id && p.id.toLowerCase() === me) ? 'you' : p.name;
+    }
+
+    function peopleText(node, people) {
+        node.appendChild(el('b', null, personName(people[0])));
+        var n = people.length - 1;
+        if (n > 0) node.appendChild(document.createTextNode(' and ' + n + (n === 1 ? ' other' : ' others')));
+    }
+
+    // "Requested by sonja and 1 other · 15 h ago" (also the cache key for the details row).
+    function askedLine(r) {
+        if (!r || !r.asked || !r.people || !r.people.length) return '';
+        var n = r.people.length - 1;
+        var when = ago(r.askedAt);
+        return 'Requested by ' + personName(r.people[0]) + (n > 0 ? ' and ' + n + (n === 1 ? ' other' : ' others') : '') + (when ? ' · ' + when : '');
+    }
+
+    // A pill with avatar(s) and "Requested by **sonja** · 15 h ago" right under the buttons, visible without opening More details.
+    function placeAsked(page, r) {
+        var text = askedLine(r);
         var row = page.querySelector('.mainDetailButtons');
         var box = page.querySelector('.har-askedby');
         if (!text) {
@@ -2746,7 +2807,21 @@
             box = el('div', 'har-askedby');
         }
 
-        if (box.textContent !== text) box.textContent = text;
+        if (box.getAttribute('data-k') !== text) {
+            box.setAttribute('data-k', text);
+            box.textContent = '';
+            var pill = el('span', 'har-askedby-pill');
+            pill.appendChild(avatarStack(r.people, 1.9));
+            var t = el('span', 'har-askedby-text', 'Requested by ');
+            peopleText(t, r.people);
+            var when = ago(r.askedAt);
+            if (when) t.appendChild(el('span', 'har-askedby-when', ' · ' + when));
+            pill.appendChild(t);
+            box.appendChild(pill);
+        }
+
+        // Follow the buttons' alignment when a theme centres them.
+        try { box.style.textAlign = /center/.test(window.getComputedStyle(row).justifyContent) ? 'center' : ''; } catch (x) { /* keep left */ }
         if (row && row.parentNode && box.previousSibling !== row) row.parentNode.insertBefore(box, row.nextSibling);
     }
 
@@ -2769,7 +2844,7 @@
             if (it && it.type === 'Person') { if (it.tmdb) placePersonRows(page, id, it); return; }
             placeDetailButtons(page, id, it);
             var asked = askedLine(res[1]);
-            placeAsked(page, asked);
+            placeAsked(page, res[1]);
             var link = it && it.tmdb && it.kind && info.holyArrsWebUrl ? info.holyArrsWebUrl + '/title/' + it.kind + '/' + encodeURIComponent(it.tmdb) : null;
             var p = it && info.posterProgress ? prog.map[(it.progressId || '').replace(/-/g, '')] : null;
             var key = id + '|' + (link || '') + '|' + (p ? progText(p) + pct(p.progress) : '') + '|' + asked;

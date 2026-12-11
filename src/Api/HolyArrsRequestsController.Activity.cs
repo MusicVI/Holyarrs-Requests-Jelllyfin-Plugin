@@ -13,7 +13,7 @@ public partial class HolyArrsRequestsController
 
     private static readonly HashSet<string> FinishedPhases = new(StringComparer.Ordinal) { "done", "failed", "removed", "vanished" };
 
-    /// <summary>Downloads and requests. Members see what they asked for through Jellyfin; admins can see everything.</summary>
+    /// <summary>Downloads and requests. Members see what they asked for through Jellyfin (or every request, when the admin allows it); admins can see everything.</summary>
     [HttpGet("Activity")]
     public async Task<ActionResult> Activity([FromQuery] string? scope)
     {
@@ -33,7 +33,9 @@ public partial class HolyArrsRequestsController
         var userName = user?.Username ?? "API key";
 
         var isAdmin = User.IsInRole("Administrator");
-        var everyone = isAdmin && scope != "mine";
+        // Members see everyone's requests (read-only) when the admin turned that on.
+        var canSeeEveryone = isAdmin || Plugin.Instance!.Configuration.ShowEveryoneRequests;
+        var everyone = canSeeEveryone && scope != "mine";
 
         var asksTask = GetJson("/api/v1/asks?limit=500");
         var viewTask = GetJson("/api/v1/downloads/view?limit=150");
@@ -162,7 +164,8 @@ public partial class HolyArrsRequestsController
             }
 
             var tid = Int(d["title_id"]);
-            if (!everyone && (tid is null || !visibleTitles.Contains(tid.Value)))
+            // Only admins see downloads nobody requested.
+            if (!(isAdmin && everyone) && (tid is null || !visibleTitles.Contains(tid.Value)))
             {
                 continue;
             }
@@ -252,7 +255,7 @@ public partial class HolyArrsRequestsController
         var active = activeRows.Select(Row).ToList();
         var recent = recentRows.Select(Row).ToList();
 
-        return Ok(new { isAdmin, scope = everyone ? "all" : "mine", downloads = active, recent, requests });
+        return Ok(new { isAdmin, canSeeEveryone, scope = everyone ? "all" : "mine", downloads = active, recent, requests });
     }
 
     /// <summary>Take a request back. Members: their own, while it waits. Admins: any request (only the ask goes; files stay).</summary>

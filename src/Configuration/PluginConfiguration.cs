@@ -19,6 +19,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Default rule: requests go to HolyArrs straight away. Off: an admin approves them in the Requests tab first.</summary>
     public bool DefaultAutoApprove { get; set; } = true;
 
+    /// <summary>Show everyone's requests, and who asked, to all users in the Requests tab. Off: members see only their own.</summary>
+    public bool ShowEveryoneRequests { get; set; }
+
     /// <summary>Default rule: may pick a 4K quality.</summary>
     public bool DefaultAllow4K { get; set; } = true;
 

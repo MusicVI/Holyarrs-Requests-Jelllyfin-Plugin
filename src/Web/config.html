@@ -39,6 +39,12 @@
                 </div>
                 <div class="checkboxContainer">
                     <label>
+                        <input is="emby-checkbox" type="checkbox" id="ShowEveryoneRequests" />
+                        <span>Show everyone's requests, and who asked, to all users (otherwise only admins see other people's requests)</span>
+                    </label>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
                         <input is="emby-checkbox" type="checkbox" id="DefaultAllow4K" />
                         <span>Allow 4K requests</span>
                     </label>
@@ -176,6 +182,7 @@
                     page.querySelector('#HolyArrsUrl').value = config.HolyArrsUrl || '';
                     page.querySelector('#ApiKey').value = config.ApiKey || '';
                     page.querySelector('#AllowAllUsers').checked = config.AllowAllUsers !== false;
+                    page.querySelector('#ShowEveryoneRequests').checked = config.ShowEveryoneRequests === true;
                     page.querySelector('#HolyArrsWebUrl').value = config.HolyArrsWebUrl || '';
                     page.querySelector('#StreamingRegion').value = config.StreamingRegion || '';
                     ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K', 'NotifyMembers', 'NotifyAdmins', 'ShowHomeRows'].forEach(function (k) { page.querySelector('#' + k).checked = config[k] !== false; });
@@ -192,6 +199,7 @@
                     config.HolyArrsUrl = page.querySelector('#HolyArrsUrl').value.trim();
                     config.ApiKey = page.querySelector('#ApiKey').value.trim();
                     config.AllowAllUsers = page.querySelector('#AllowAllUsers').checked;
+                    config.ShowEveryoneRequests = page.querySelector('#ShowEveryoneRequests').checked;
                     config.HolyArrsWebUrl = page.querySelector('#HolyArrsWebUrl').value.trim();
                     config.StreamingRegion = page.querySelector('#StreamingRegion').value.trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
                     ['ShowCalendar', 'ShowPosterProgress', 'ShowAdminLink', 'DefaultAutoApprove', 'DefaultAllow4K', 'NotifyMembers', 'NotifyAdmins', 'ShowHomeRows'].forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });

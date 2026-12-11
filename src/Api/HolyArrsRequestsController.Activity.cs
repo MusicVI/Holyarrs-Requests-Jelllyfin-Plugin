@@ -1,5 +1,8 @@
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
+using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Entities.TV;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -48,21 +51,7 @@ public partial class HolyArrsRequestsController
             return StatusCode(502, new { error = "Could not reach HolyArrs." });
         }
 
-        // Which Jellyfin users asked for what (HolyArrs only sees the API key's owner).
-        var askers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        foreach (var e in logTask.Result)
-        {
-            var k = e.Kind + ":" + e.TmdbId;
-            if (!askers.TryGetValue(k, out var list))
-            {
-                askers[k] = list = new List<string>();
-            }
-
-            if (!list.Contains(e.User, StringComparer.OrdinalIgnoreCase))
-            {
-                list.Add(e.User);
-            }
-        }
+        var askers = Askers(logTask.Result);
 
         bool Mine(string key) => askers.TryGetValue(key, out var who) && who.Contains(userName, StringComparer.OrdinalIgnoreCase);
 
@@ -258,6 +247,64 @@ public partial class HolyArrsRequestsController
         return Ok(new { isAdmin, canSeeEveryone, scope = everyone ? "all" : "mine", downloads = active, recent, requests });
     }
 
+    /// <summary>Who asked for this Jellyfin title, and when. Members only see others' names when the admin allows it.</summary>
+    [HttpGet("ItemRequest")]
+    public async Task<ActionResult> ItemRequest([FromQuery] Guid itemId)
+    {
+        var none = new { asked = false };
+        var user = CurrentUser();
+        var item = itemId == Guid.Empty ? null : _libraryManager.GetItemById(itemId);
+        if (!CheckReady().Ok || user is null || item is null || !item.IsVisible(user))
+        {
+            return Ok(none);
+        }
+
+        BaseItem? top = item switch { Movie => item, Series => item, Season s => s.Series, Episode e => e.Series, _ => null };
+        var tmdb = top is null ? null : TmdbOf(top);
+        if (tmdb is null)
+        {
+            return Ok(none);
+        }
+
+        var key = (top is Movie ? "movie" : "show") + ":" + tmdb;
+        var asksTask = GetJson("/api/v1/asks?limit=500");
+        var logTask = ReadLog();
+        await Task.WhenAll(asksTask, logTask).ConfigureAwait(false);
+        var ask = ((asksTask.Result?["asks"] as JsonArray) ?? new JsonArray())
+            .FirstOrDefault(a => a is not null && Str(a["kind"]) + ":" + Str(a["tmdb_id"]) == key);
+        if (ask is null)
+        {
+            return Ok(none);
+        }
+
+        var names = Askers(logTask.Result).TryGetValue(key, out var who) ? who : new List<string>();
+        if (names.Count == 0 && Str(ask["asked_by"]?["name"]) is { Length: > 0 } holyArrsName)
+        {
+            names.Add(holyArrsName);
+        }
+
+        var mine = names.Contains(user.Username, StringComparer.OrdinalIgnoreCase);
+        var everyone = User.IsInRole("Administrator") || Plugin.Instance!.Configuration.ShowEveryoneRequests;
+        if (!everyone && !mine)
+        {
+            return Ok(none);
+        }
+
+        // The viewer's own name first (the page says "you"); other names only when they may be seen.
+        var shown = new List<string>();
+        if (mine)
+        {
+            shown.Add(user.Username);
+        }
+
+        if (everyone)
+        {
+            shown.AddRange(names.Where(n => !string.Equals(n, user.Username, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        return Ok(new { asked = true, mine, names = shown, askedAt = Str(ask["asked_at"]), state = Str(ask["state"]), stateLabel = Str(ask["state_label"]) });
+    }
+
     /// <summary>Take a request back. Members: their own, while it waits. Admins: any request (only the ask goes; files stay).</summary>
     [HttpPost("Requests/{id:int}/Cancel")]
     public async Task<ActionResult> CancelRequest([FromRoute] int id)
@@ -354,6 +401,27 @@ public partial class HolyArrsRequestsController
         req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         using var resp = await Http.SendAsync(req).ConfigureAwait(false);
         return ((int)resp.StatusCode, await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
+    }
+
+    // Which Jellyfin users asked for what, keyed "kind:tmdb" (HolyArrs only sees the API key's owner).
+    private static Dictionary<string, List<string>> Askers(List<LogEntry> log)
+    {
+        var askers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (var e in log)
+        {
+            var k = e.Kind + ":" + e.TmdbId;
+            if (!askers.TryGetValue(k, out var list))
+            {
+                askers[k] = list = new List<string>();
+            }
+
+            if (!list.Contains(e.User, StringComparer.OrdinalIgnoreCase))
+            {
+                list.Add(e.User);
+            }
+        }
+
+        return askers;
     }
 
     private static double? Double(JsonNode? n) => n is JsonValue v && v.TryGetValue<double>(out var d) ? d : null;

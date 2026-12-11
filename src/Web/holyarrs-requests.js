@@ -267,6 +267,7 @@
         '.har-cprog{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:1.2em .45em .4em;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85));color:#fff;font-size:.7em;font-weight:600;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6);}',
         '.har-cprog .har-bar{height:.4em;margin-top:.3em;}',
         '.har-dmeta{display:flex;flex-wrap:wrap;align-items:center;margin:.1em 0 .9em;font-size:.92em;}',
+        '.har-askedby{font-size:.92em;opacity:.85;margin:.55em 0 0;}',
         '.har-dmeta > *{margin:0 1.2em .4em 0;}',
         '.har-dprog{min-width:14em;max-width:24em;flex:0 1 20em;}',
         '.har-dprog .har-dl-line{margin-top:0;}',
@@ -2723,6 +2724,32 @@
         });
     }
 
+    // "Requested by sonja, 15 h ago". The server puts the viewer's own name first when it is theirs.
+    function askedLine(r) {
+        if (!r || !r.asked || !r.names || !r.names.length) return '';
+        var who = r.names.map(function (n, i) { return r.mine && i === 0 ? 'you' : n; });
+        var last = who.pop();
+        var when = ago(r.askedAt);
+        return 'Requested by ' + (who.length ? who.join(', ') + ' and ' : '') + last + (when ? ', ' + when : '');
+    }
+
+    // "Requested by sonja, 15 h ago" right under the buttons, where it is visible without opening More details.
+    function placeAsked(page, text) {
+        var row = page.querySelector('.mainDetailButtons');
+        var box = page.querySelector('.har-askedby');
+        if (!text) {
+            if (box) box.remove();
+            return;
+        }
+
+        if (!box) {
+            box = el('div', 'har-askedby');
+        }
+
+        if (box.textContent !== text) box.textContent = text;
+        if (row && row.parentNode && box.previousSibling !== row) row.parentNode.insertBefore(box, row.nextSibling);
+    }
+
     function tickDetailsExtras() {
         if (!info) return;
         var id = detailsId();
@@ -2732,15 +2759,23 @@
         var anchor = page.querySelector('.itemMiscInfo-primary');
         if (!anchor || !anchor.parentNode) return;
         itemInfo(id).then(function (it) {
+            if (!it || !it.kind) return [it, null];
+            return cached('asked:' + id + ':' + api().getCurrentUserId(), 60000, function () {
+                return request('GET', 'HolyArrsRequests/ItemRequest?itemId=' + id);
+            }).then(function (r) { return [it, r]; }, function () { return [it, null]; });
+        }).then(function (res) {
+            var it = res[0];
             if (detailsId() !== id) return;
             if (it && it.type === 'Person') { if (it.tmdb) placePersonRows(page, id, it); return; }
             placeDetailButtons(page, id, it);
+            var asked = askedLine(res[1]);
+            placeAsked(page, asked);
             var link = it && it.tmdb && it.kind && info.holyArrsWebUrl ? info.holyArrsWebUrl + '/title/' + it.kind + '/' + encodeURIComponent(it.tmdb) : null;
             var p = it && info.posterProgress ? prog.map[(it.progressId || '').replace(/-/g, '')] : null;
-            var key = id + '|' + (link || '') + '|' + (p ? progText(p) + pct(p.progress) : '');
+            var key = id + '|' + (link || '') + '|' + (p ? progText(p) + pct(p.progress) : '') + '|' + asked;
             var box = page.querySelector('.har-dmeta');
             if (box && box.getAttribute('data-k') === key) return;
-            if (!link && !p) { if (box) box.remove(); return; }
+            if (!link && !p && !asked) { if (box) box.remove(); return; }
             if (!box) { box = el('div', 'har-dmeta'); }
             if (box.previousSibling !== anchor) anchor.parentNode.insertBefore(box, anchor.nextSibling);
             // Follow the page's own alignment (some themes centre the title block).
